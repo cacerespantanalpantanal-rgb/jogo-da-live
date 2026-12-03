@@ -55,7 +55,8 @@ window.CONFIG = {
 
   curtidaForca: 0.06,      // quanto cada curtida empurra
   legendaPresentes: { mostra: 300, esconde: 300 },   // lista do que cada presente faz: 5 min na tela, 5 min fora
-  comentarioForca: 1.8,    // quanto cada comentário empurra (vale ~30 curtidas: na live real chegam ~30 curtidas por comentário)
+  comentarioIntervaloSeg: 3, // cada pessoa empurra no máximo 1 comentário a cada 3 s (quem repete sem parar não domina)
+  comentarioForca: 1.8,   // quanto cada comentário empurra (vale ~30 curtidas: na live real chegam ~30 curtidas por comentário)
   seguirForca: 1.5,        // seguir a live empurra quem está atrás
 
   // Meta coletiva: quando a soma de moedas da corrida chega aqui,

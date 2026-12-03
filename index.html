@@ -762,12 +762,17 @@
   }
   // lado que cada pessoa escolheu ao comentar o nome (vale a live inteira)
   const escolha = new Map();
+  const ultimoComentario = new Map();
   const ladoDaCurtida = user => escolha.get(user) ?? atras();   // quem não escolheu ajuda quem está perdendo
   const eventos = {
     chat({ user, nick, texto }) {
       if (fase !== "corrida" || !String(texto || "").trim()) return;
       const nomeado = ladoDoTexto(texto), i = nomeado ?? LADO_COMENTARIO;
       if (nomeado !== null) escolha.set(user, nomeado);
+      // limite anti-repetição: cada pessoa empurra no máximo 1 comentário a cada N segundos
+      const agoraC = performance.now(), ult = ultimoComentario.get(user) || -1e9;
+      if (agoraC - ult < (C.comentarioIntervaloSeg ?? 3) * 1000) return;
+      ultimoComentario.set(user, agoraC);
       empurra(i, (C.comentarioForca ?? 0.6) * (MOD.com || 1)); esforco(i, 200);
       pontua(user, nick, i, 1);
       const agora = performance.now();

@@ -815,6 +815,7 @@
   }
   const escolha = new Map();
   const perdendo = () => placar[0] !== placar[1] ? (placar[0] < placar[1] ? 0 : 1) : (sup[0] <= sup[1] ? 0 : 1);
+  const ultimoComentario = new Map();
   const ladoDaCurtida = user => escolha.get(user) ?? perdendo();   // quem não escolheu ajuda quem está perdendo
   const eventos = {
     chat({ user, nick, texto }) {
@@ -829,7 +830,11 @@
       const i = nomeado ?? escolha.get(user);
       pulsa("__comentario"); som("comentario", 0.5, 140);
       if (i === undefined) return;
-      sup[i] = Math.min(4, sup[i] + (C.comentarioForca ?? 0.6) * 0.5 * (MOD.com || 1));
+      // limite anti-repetição: cada pessoa empurra no máximo 1 comentário a cada N segundos
+      const agoraC = performance.now();
+      if (agoraC - (ultimoComentario.get(user) || -1e9) < (C.comentarioIntervaloSeg ?? 3) * 1000) return;
+      ultimoComentario.set(user, agoraC);
+      sup[i] =Math.min(4, sup[i] + (C.comentarioForca ?? 0.6) * 0.5 * (MOD.com || 1));
       pontua(user, nick, i, 1);
       const j = EQ[i].cap; if (Math.random() < .4) flutua(j, "💬", T[i].cor);
     },
