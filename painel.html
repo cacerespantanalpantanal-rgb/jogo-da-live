@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo da Live — Painel</title>
+<style>
+  :root { --fundo: #12151f; --cartao: #1c2130; --borda: #2c3348; --texto: #eef1f8; --apagado: #9aa3b8; --verde: #2ecc71; --amarelo: #ffd23f; --vermelho: #ff5a5f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, "Segoe UI", sans-serif; background: var(--fundo); color: var(--texto); }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: .3px; }
+  .sub { color: var(--apagado); margin: 0 0 24px; }
+  section { background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--apagado); margin: 0 0 12px; }
+  .status { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+  .bola { width: 14px; height: 14px; border-radius: 50%; background: var(--apagado); flex: none; }
+  .bola.ok { background: var(--verde); box-shadow: 0 0 10px var(--verde); }
+  .bola.esp { background: var(--amarelo); }
+  .bola.erro { background: var(--vermelho); }
+  .linha { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input { flex: 1; min-width: 200px; font: inherit; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--borda); background: #0f121a; color: var(--texto); }
+  button, a.botao { font: inherit; font-weight: 600; padding: 11px 16px; border-radius: 10px; border: 0; background: var(--amarelo); color: #1a1a1a; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.sec, a.botao.sec { background: #2a3146; color: var(--texto); }
+  button:disabled { opacity: .5; cursor: default; }
+  .link { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+  .link code { flex: 1; background: #0f121a; border: 1px solid var(--borda); padding: 10px 12px; border-radius: 10px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .link b { width: 92px; flex: none; }
+  .dica { color: var(--apagado); font-size: 14px; margin: 10px 0 0; }
+  .msg { margin-top: 10px; font-size: 15px; min-height: 1.4em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>⚽ Jogo da Live</h1>
+  <p class="sub">Corrida dos Chefões e Futebol, ligados na sua live do TikTok.</p>
+
+  <section style="border-color:#e8875a66; background:linear-gradient(135deg,#2a2033,#1c2130)">
+    <h2 style="color:#e8875a">Claude</h2>
+    <div class="linha" style="justify-content:space-between">
+      <div class="status"><span class="bola" id="bolaClaude"></span><span id="statusClaude">Claude ainda não conectado</span></div>
+      <a class="botao" href="/claude.html" style="background:#e8875a">Conectar o Claude →</a>
+    </div>
+    <p class="dica">Passo a passo para o Claude cuidar do jogo e do TikTok LIVE Studio para você.</p>
+  </section>
+
+  <section>
+    <h2>Sua live</h2>
+    <div class="status"><span class="bola" id="bola"></span><span id="status">carregando…</span></div>
+    <div class="linha" style="margin-top:14px">
+      <input id="usuario" placeholder="seu @ do TikTok (ex.: minhaconta)" autocomplete="off" spellcheck="false">
+      <button id="salvar">Salvar e conectar</button>
+    </div>
+    <p class="dica">O jogo lê os comentários, curtidas e presentes da live deste @. Abra a live primeiro; ele tenta de novo sozinho a cada 30 segundos.</p>
+  </section>
+
+  <section>
+    <h2>Link para o TikTok LIVE Studio</h2>
+    <div class="link"><b>Futebol</b><code id="lfut"></code><button class="sec" data-copia="lfut">Copiar</button></div>
+    <div class="link"><b>Corrida</b><code id="lcor"></code><button class="sec" data-copia="lcor">Copiar</button></div>
+    <p class="dica">No LIVE Studio: Adicionar fonte → Link → cole o link → tamanho 1080 × 1920.</p>
+  </section>
+
+  <section>
+    <h2>Testar sem live</h2>
+    <div class="linha">
+      <a class="botao sec" id="tfut" target="_blank">Abrir futebol de teste</a>
+      <a class="botao sec" id="tcor" target="_blank">Abrir corrida de teste</a>
+    </div>
+    <p class="dica">Abre o jogo com botões para simular comentários, curtidas e presentes.</p>
+  </section>
+
+  <section>
+    <h2>Atualização</h2>
+    <div class="linha"><span>Versão instalada: <b id="versao">—</b></span><button id="verificar" class="sec">Procurar atualização</button></div>
+    <div class="msg" id="msgAtu"></div>
+    <p class="dica">O jogo procura atualização sozinho toda vez que é aberto. Atualize só entre uma partida e outra, e depois recarregue o link no LIVE Studio.</p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const porta = location.port || 8787;
+$("lfut").textContent = `http://localtest.me:${porta}/futebol.html`;
+$("lcor").textContent = `http://localtest.me:${porta}/`;
+$("tfut").href = `/futebol.html?teste=1`;
+$("tcor").href = `/?teste=1`;
+
+function mostra(texto) {
+  $("status").textContent = texto;
+  $("bola").className = "bola " + (/^conectado/.test(texto) ? "ok" : /conectando|tentativa/.test(texto) ? "esp" : /não conectou|caiu|terminou/.test(texto) ? "erro" : "");
+}
+async function api(rota, dados) {
+  const r = await fetch("/api/" + rota, dados ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dados) } : {});
+  return r.json();
+}
+async function carrega() {
+  const e = await api("estado");
+  $("usuario").value = e.usuario ? "@" + e.usuario : "";
+  $("versao").textContent = e.versao;
+  mostra(e.status);
+  const ok = e.claude && e.claude.haSeg < 6 * 3600;
+  $("bolaClaude").className = "bola" + (ok ? " ok" : "");
+  $("statusClaude").textContent = ok ? "Claude conectado ao jogo" : "Claude ainda não conectado";
+}
+setInterval(carrega, 15000);
+$("salvar").onclick = async () => {
+  $("salvar").disabled = true;
+  const e = await api("usuario", { usuario: $("usuario").value });
+  $("usuario").value = e.usuario ? "@" + e.usuario : "";
+  mostra(e.status);
+  $("salvar").disabled = false;
+};
+$("usuario").onkeydown = ev => { if (ev.key === "Enter") $("salvar").click(); };
+document.querySelectorAll("[data-copia]").forEach(b => b.onclick = async () => {
+  await navigator.clipboard.writeText($(b.dataset.copia).textContent);
+  b.textContent = "Copiado!"; setTimeout(() => b.textContent = "Copiar", 1500);
+});
+$("verificar").onclick = async () => {
+  const b = $("verificar"), m = $("msgAtu");
+  b.disabled = true; m.textContent = "Procurando…";
+  const v = await api("verificar", {});
+  if (v.erro) { m.textContent = "Não deu para procurar: " + v.erro + "."; b.disabled = false; return; }
+  if (!v.temNova) { m.textContent = "Você já está com a versão mais nova."; b.disabled = false; return; }
+  m.innerHTML = `Tem versão nova (${v.nova}). ${v.notas ? v.notas + " " : ""}<button id="aplicar">Atualizar agora</button>`;
+  b.disabled = false;
+  $("aplicar").onclick = async () => {
+    m.textContent = "Atualizando…";
+    const r = await api("atualizar", {});
+    if (r.erro) { m.textContent = "A atualização falhou e nada foi trocado: " + r.erro + "."; return; }
+    m.textContent = `Pronto: versão ${r.versao} (${r.trocados.length} arquivos). ` + (r.trocouServidor ? "O jogo vai reiniciar sozinho em instantes." : "Recarregue o link no LIVE Studio no fim da partida.");
+    $("versao").textContent = r.versao;
+    if (r.trocouServidor) setTimeout(() => location.reload(), 6000);
+  };
+};
+new EventSource("/eventos").onmessage = ev => { const d = JSON.parse(ev.data); if (d.tipo === "status") mostra(d.texto); if (d.tipo === "claude") carrega(); };
+carrega();
+</script>
+</body>
+</html>

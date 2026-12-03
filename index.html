@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrida — Live</title>
+<script src="config.js"></script>
+<script src="presentes-tiktok.js"></script>
+<script src="bonecos.js"></script>
+<script src="pixel.js"></script>
+<script src="engaja.js"></script>
+<style>
+  /* =========================================================
+     Direção: corrida de rua ao entardecer, na pista de atletismo.
+     O sol do céu é o relógio; a nuvem enche e vira chuva de turbo.
+     ========================================================= */
+  @font-face { font-family: "Lilita"; src: url("fontes/lilita-one-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Nunito"; font-weight: 800; src: url("fontes/nunito-latin-800-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Nunito"; font-weight: 900; src: url("fontes/nunito-latin-900-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Arcade"; src: url("fontes/press-start-2p-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Jersey"; src: url("fontes/jersey-10-latin-400-normal.woff2") format("woff2"); }
+
+  :root {
+    --tinta: #1B1410; --papel: #FFF6E0; --sol: #FFD36B;
+    --pista: #B8462E; --pistaEsc: #9C3A25; --grama: #1E3A24; --madeira: #7A4A26;
+    --a: #FF5A5F; --b: #5AB4FF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+  #wrap { position: absolute; inset: 0; overflow: hidden; }
+  body.seguro #wrap { background: linear-gradient(#2B1B4A 0%, #6B2D5C 22%, #E4405F 38%, #FF8A3D 46%, #3A2418 54%, #1F5A33 70%, #173F25 100%); }
+  body.seguro #stage { border-radius: 28px; box-shadow: 0 0 0 10px #1A1033, 0 0 0 16px #FFD23F; }
+  #stage { width: 1080px; height: 1920px; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%) scale(.3); transform-origin: center center; overflow: hidden;
+    font-family: "Nunito", "Segoe UI", sans-serif; font-weight: 800; color: var(--papel); background: var(--grama); }
+  .display { font-family: "Lilita", "Segoe UI Black", sans-serif; font-weight: 400; letter-spacing: .5px; }
+  .contorno { -webkit-text-stroke: 10px var(--tinta); paint-order: stroke fill; }
+
+  /* ---------------- mundo (o que treme) ---------------- */
+  #mundo { position: absolute; left: 0; top: 0; width: 1080px; height: 1460px; will-change: transform; }
+  #ceu { position: absolute; inset: 0 0 auto 0; height: 770px;
+    background: linear-gradient(#2B1B4A 0%, #6B2D5C 30%, #E4405F 62%, #FF8A3D 86%, #FFB45C 100%); }
+  #sol { position: absolute; left: 790px; top: 40px; width: 230px; height: 230px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 38%, #FFF1B8, var(--sol) 55%, #FFB13B);
+    box-shadow: 0 0 80px 20px #FFB13B88, 0 0 0 10px #FFD36B33;
+    display: grid; place-items: center; color: var(--tinta); font-size: 70px; }
+  #sol small { position: absolute; bottom: 36px; font: 900 22px "Nunito"; opacity: .6; }
+  .ave { position: absolute; width: 60px; height: 24px; opacity: .55; animation: voa linear infinite; }
+  @keyframes voa { from { transform: translateX(-140px); } to { transform: translateX(1220px); } }
+  #silhueta { position: absolute; left: 0; right: 0; top: 560px; height: 210px; background-repeat: repeat-x; }
+
+  .raia { position: absolute; left: 0; right: 0; height: 340px; background-color: var(--pista);
+    background-image:
+      repeating-linear-gradient(90deg, transparent 0 110px, #0000001c 110px 180px, transparent 180px 300px),
+      linear-gradient(var(--papel) 0 8px, transparent 8px calc(100% - 8px), var(--papel) calc(100% - 8px)); }
+  #raia0 { top: 770px; } #raia1 { top: 1110px; }
+  .chegada { position: absolute; top: 8px; bottom: 8px; right: 110px; width: 40px;
+    background: repeating-conic-gradient(var(--tinta) 0 25%, var(--papel) 0 50%) 0 0 / 20px 20px; }
+  #bandeira { position: absolute; right: 70px; top: 680px; font-size: 96px; }
+  .num-raia { position: absolute; right: 175px; bottom: 14px; font-size: 90px; color: var(--papel); opacity: .2; }
+  .etq { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); padding: 4px 18px; border-radius: 30px;
+    font-size: 30px; color: var(--tinta); white-space: nowrap; z-index: 2; box-shadow: 0 4px 0 #0004; }
+
+  .corredor { position: absolute; left: 10px; bottom: 18px; width: 207px; height: 320px; will-change: transform; }
+  .boneco-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 10px 3px #0005); }
+  .boneco-svg .tras { filter: brightness(.68); }
+  .boneco-svg .estrelas { display: none; animation: gira 1s linear infinite; transform-origin: -10px -58px; transform-box: view-box; }
+  .corredor.turbo .boneco-svg { filter: drop-shadow(0 0 14px #fff) drop-shadow(0 0 40px var(--brilho)); }
+  .sombra { position: absolute; left: 50px; bottom: -8px; width: 120px; height: 22px; border-radius: 50%; background: #0004; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  #sol.acabando { color: #D62828; animation: bate .5s ease-in-out infinite alternate; }
+  @keyframes bate { to { transform: scale(1.08); } }
+
+  .riscos { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
+    background: repeating-linear-gradient(180deg, transparent 0 34px, #ffffff55 34px 38px, transparent 38px 76px);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
+  .raia.turbo .riscos { opacity: 1; animation: riscos .25s linear infinite; }
+  @keyframes riscos { to { background-position: 0 76px; } }
+
+  .part { position: absolute; pointer-events: none; border-radius: 50%; will-change: transform, opacity; }
+  @keyframes poeira { to { transform: translate(var(--dx), var(--dy)) scale(2.2); opacity: 0; } }
+  .flutua { position: absolute; pointer-events: none; white-space: nowrap; font-size: 52px;
+    animation: sobe 1.2s cubic-bezier(.2, .8, .3, 1) forwards; }
+  @keyframes sobe { 0% { transform: translateY(20px) scale(.4); opacity: 0; } 18% { transform: translateY(0) scale(1.15); opacity: 1; }
+    30% { transform: scale(1); } 100% { transform: translateY(-150px); opacity: 0; } }
+  .chuva { position: absolute; width: 6px; height: 44px; border-radius: 3px; background: #CFF3FF; pointer-events: none;
+    animation: cai .7s linear forwards; }
+  @keyframes cai { from { transform: translateY(-80px); opacity: .9; } to { transform: translateY(420px); opacity: 0; } }
+
+  /* ---------------- topo ---------------- */
+  #titulo { position: absolute; left: 48px; top: 54px; width: 720px; font-size: 104px; line-height: .92; color: var(--papel); }
+  #trilha { position: absolute; left: 60px; right: 60px; top: 300px; height: 150px; }
+  #trilha .linha { position: absolute; left: 0; right: 70px; top: 68px; height: 14px; border-radius: 7px;
+    background: repeating-linear-gradient(90deg, var(--papel) 0 26px, transparent 26px 44px); opacity: .55; }
+  #trilha .fim { position: absolute; right: 0; top: 30px; font-size: 76px; }
+  .ficha { position: absolute; left: 0; width: 104px; height: 104px; margin-left: -52px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--tinta); border: 8px solid; will-change: transform; }
+  .ficha .rosto-svg { width: 84px; height: 84px; }
+  #f0 { top: -24px; } #f1 { top: 70px; }
+  .ficha .pct { position: absolute; left: 112px; top: 26px; font: 900 40px "Nunito"; white-space: nowrap; color: var(--papel);
+    -webkit-text-stroke: 7px var(--tinta); paint-order: stroke fill; }
+  .ficha .coroa { position: absolute; top: -50px; font-size: 52px; display: none; }
+  .ficha.lider .coroa { display: block; animation: balanca 1.2s ease-in-out infinite alternate; }
+  @keyframes balanca { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+
+  #feed { position: absolute; left: 0; top: 478px; width: 720px; display: flex; flex-direction: column; gap: 10px; }
+  .ev { align-self: flex-start; max-width: 720px; padding: 12px 40px 12px 30px; font-size: 32px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; background: #1B1410c4; border-left: 14px solid;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 50%, 100% 100%, 0 100%);
+    animation: fita .45s cubic-bezier(.34, 1.56, .64, 1); }
+  .ev b { font-weight: 900; color: #fff; }
+  @keyframes fita { from { transform: translateX(-110%); } }
+
+  /* sem pedido de presente na tela (regra do TikTok contra pedir presente de forma automática) */
+  #nuvem { display: none !important; }
+  /* lista de presentes: aparece por um tempo e some por outro (config.legendaPresentes) */
+  #presentes { transition: opacity .9s, transform .9s; }
+  #presentes.fora { opacity: 0; transform: translateY(40px); }
+  #chamada { transition: top .9s; }
+  body.legenda #chamada { top: 178px !important; }
+  #nuvem { position: absolute; left: 760px; top: 470px; width: 280px; text-align: center; }
+  #nuvem .icone { font-size: 120px; line-height: 1; filter: drop-shadow(0 6px 0 #0004); }
+  #nuvem .tubo { margin: 4px auto 0; width: 230px; height: 26px; border-radius: 13px; background: #1B1410aa; overflow: hidden; border: 4px solid #1B1410; }
+  #nuvem .tubo i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7FD1C7, #CFF3FF); transition: width .4s; }
+  #nuvem .txt { font-size: 28px; margin-top: 6px; -webkit-text-stroke: 6px var(--tinta); paint-order: stroke fill; }
+
+  /* ---------------- chão ---------------- */
+  #chao { position: absolute; left: 0; right: 0; top: 1450px; bottom: 0; background: linear-gradient(#24472B, #15291A); }
+  #presentes { position: absolute; left: 30px; right: 30px; top: 22px; display: flex; justify-content: space-between; }
+  .pr { width: 160px; text-align: center; border-bottom: 8px solid var(--lado, transparent); padding-bottom: 4px; }
+  .pr.par { width: 190px; border-bottom: 0; }
+  .pr.par .ic { font-size: 62px; margin: 0 4px; border-bottom: 8px solid var(--lado); padding: 0 2px 2px; }
+  #chamada .lado { display: inline-flex; align-items: center; gap: 10px; margin: 0 8px; white-space: nowrap; }
+  .pr .ic { font-size: 70px; line-height: 1.1; display: inline-block; }
+  .pr .ic.pulso, .pr.pulso .ic, #chamada .lado.pulso .num { animation: pulso .5s cubic-bezier(.34, 1.56, .64, 1); }
+  @keyframes pulso { 0% { transform: scale(1.7) rotate(-12deg); } 100% { transform: scale(1); } }
+  .pr .ef { font-size: 25px; line-height: 1.1; color: var(--papel); }
+  .pr .ef small { display: block; font-size: 21px; opacity: .65; }
+
+  #chamada { position: absolute; left: 50px; right: 50px; top: 70px; height: 106px; display: flex; align-items: center;
+    justify-content: center; gap: 18px; font-size: 52px; color: var(--papel);
+    background: linear-gradient(#8A5530, var(--madeira)); border-radius: 10px; transform: rotate(-1.2deg);
+    box-shadow: 0 8px 0 #4A2A12, inset 0 3px 0 #A86C3E; }
+  #chamada .num { display: inline-grid; place-items: center; width: 78px; height: 78px; border-radius: 50%; color: var(--tinta); font-size: 54px; }
+  #chamada .rosto-svg { width: 74px; height: 74px; }
+
+  #podio { position: absolute; left: 90px; right: 90px; bottom: 0; height: 160px; display: flex; align-items: flex-end; gap: 16px; }
+  .deg { flex: 1; display: flex; flex-direction: column; align-items: center; }
+  .deg .quem { font-size: 30px; white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+  .deg .ponto { display: inline-block; width: 18px; height: 18px; border-radius: 50%; margin-right: 8px; vertical-align: 2px; }
+  .deg .bloco { width: 100%; border-radius: 10px 10px 0 0; display: grid; place-items: center; color: var(--tinta);
+    font: 400 44px "Lilita"; background: var(--papel); }
+  .deg .pts { font: 900 22px "Nunito"; opacity: .7; }
+
+  /* ---------------- avisos e fim ---------------- */
+  #flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 5; mix-blend-mode: screen; }
+  #aviso { position: absolute; left: 0; right: 0; top: 880px; text-align: center; font-size: 132px; line-height: 1;
+    z-index: 6; pointer-events: none; opacity: 0; }
+  #aviso.on { animation: aviso 1.5s cubic-bezier(.34, 1.56, .64, 1); }
+  @keyframes aviso { 0% { opacity: 0; transform: scale(.3) rotate(-8deg); } 14% { opacity: 1; transform: scale(1.12) rotate(-3deg); }
+    24% { transform: scale(1) rotate(-3deg); } 78% { opacity: 1; transform: scale(1) rotate(-3deg); } 100% { opacity: 0; transform: scale(1.06) rotate(-3deg); } }
+
+  #fim { position: absolute; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; gap: 22px; background: radial-gradient(circle at 50% 40%, #2B1B4Ae6, #120A16f5); }
+  #fim.on { display: flex; }
+  #vencedor { width: 330px; height: 510px; }
+  body.pixel #vencedor { filter: drop-shadow(0 8px 0 #0006); }   /* o filtro de pixel some com o boneco aqui */
+  body.pixel #vencedor .boneco-svg { filter: none; }
+  #fim h1 { font-size: 140px; line-height: .95; }
+  #fim .placar-fim { font-size: 40px; opacity: .9; }
+  #fim .torcedor { font-size: 46px; color: var(--sol); }
+  #fim .prox { font-size: 36px; opacity: .7; margin-top: 30px; }
+  .confete { position: absolute; top: -60px; width: 18px; height: 30px; pointer-events: none; animation: confete linear forwards; }
+  @keyframes confete { to { transform: translate(var(--dx), 2050px) rotate(var(--rot)); } }
+
+  /* ---------------- animação especial de cada corredor ---------------- */
+  #especial { position: absolute; inset: 0; z-index: 11; pointer-events: none; overflow: hidden; display: none; }
+  #especial.on { display: block; animation: escurece 3.4s ease forwards; }
+  @keyframes escurece { 0% { background: #0000; } 10%, 85% { background: #0008; } 100% { background: #0000; } }
+  #especial .faixa { position: absolute; left: 0; right: 0; top: 300px; text-align: center; font-size: 110px; line-height: 1.1;
+    padding: 0 30px; animation: aviso 3.2s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+  body.pixel #especial .faixa { font-family: "Arcade", monospace; font-size: 66px; line-height: 1.25; }
+  #especial .heroi { position: absolute; left: 50%; bottom: 330px; width: 470px; height: 726px; margin-left: -235px;
+    animation: espSobe .55s cubic-bezier(.34, 1.56, .64, 1) both, espSome .4s ease-in 2.9s forwards; }
+  body.pixel #especial .heroi .boneco-svg { filter: url(#px4) drop-shadow(0 8px 0 #0008); }
+  @keyframes espSobe { from { transform: translateY(1000px); } }
+  @keyframes espSome { to { transform: translateY(1000px); } }
+  .picanha { position: absolute; top: -140px; width: 140px; height: 90px; image-rendering: pixelated; animation: espCai linear forwards; }
+  @keyframes espCai { to { transform: translate(var(--dx), 2200px) rotate(var(--rot)); } }
+  #especial .bandeira { position: absolute; left: 40px; top: 520px; width: 1000px; height: 682px; image-rendering: pixelated;
+    transform-origin: 0 50%; animation: entraBand .45s ease-out both, tremula .45s ease-in-out .45s infinite alternate; }
+  @keyframes entraBand { from { transform: scaleX(0); } }
+  @keyframes tremula { from { transform: skewY(-2.5deg) scaleY(1); } to { transform: skewY(2.5deg) scaleY(.96); } }
+  #especial .tiro { position: absolute; width: 54px; height: 54px; image-rendering: pixelated; animation: espVoa .55s linear forwards; }
+  @keyframes espVoa { to { transform: translate(var(--dx), var(--dy)) rotate(360deg); opacity: .2; } }
+  #especial .pa { position: absolute; font-size: 96px; pointer-events: none; animation: espPa .6s ease-out forwards; }
+  body.pixel #especial .pa { font-family: "Arcade", monospace; font-size: 72px; }
+  @keyframes espPa { 0% { transform: scale(.3); opacity: 0; } 20% { transform: scale(1.2); opacity: 1; } 100% { transform: translateY(-80px) scale(1); opacity: 0; } }
+
+  /* ---------------- painel de teste ---------------- */
+  #painel { position: fixed; left: 8px; bottom: 8px; z-index: 99; background: #111e; border: 1px solid #444; color: #eee;
+    border-radius: 10px; padding: 10px; font: 13px system-ui; display: none; max-width: 330px; }
+  #painel.on { display: block; }
+  #painel h4 { margin: 4px 0 6px; font-size: 13px; }
+  #painel button { margin: 2px; padding: 5px 8px; border: 0; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  #status { margin-top: 6px; opacity: .8; }
+
+  @media (prefers-reduced-motion: reduce) { .ave, .riscos, .ficha .coroa { animation: none !important; } }
+
+  /* =========================================================
+     ESTILO PIXEL (videogame antigo). Cada "pixel" = 6 px.
+     ========================================================= */
+  #fundo { display: none; position: absolute; left: 0; top: 0; width: 1080px; height: 1464px; image-rendering: pixelated; }
+  body.pixel #fundo { display: block; }
+  body.pixel #ceu { background: none; }
+  body.pixel #silhueta, body.pixel .ave { display: none; }
+  body.pixel #sol { background: none; box-shadow: none; }
+  body.pixel .raia { background: none; }
+  body.pixel #raia0 { top: 768px; height: 342px; }
+  body.pixel .chegada { background: repeating-conic-gradient(var(--tinta) 0 25%, var(--papel) 0 50%) 0 0 / 24px 24px; width: 36px; top: 6px; bottom: 6px; }
+  /* letras: "Arcade" (Press Start 2P) nos títulos, "Jersey" (Jersey 10) no resto */
+  body.pixel #stage, body.pixel .display, body.pixel .deg .pts, body.pixel .ficha .pct, body.pixel #sol small {
+    font-family: "Jersey", monospace; font-weight: 400; letter-spacing: 1px; }
+  body.pixel #titulo, body.pixel #aviso, body.pixel #fim h1, body.pixel #sol, body.pixel #chamada, body.pixel .deg .bloco {
+    font-family: "Arcade", monospace; font-weight: 400; letter-spacing: 0; }
+  body.pixel .ev { font-size: 40px; padding-top: 6px; padding-bottom: 6px; }
+  body.pixel .etq { font-size: 38px; padding: 0 16px; }
+  body.pixel .pr .ef { font-size: 32px; line-height: 1; }
+  body.pixel .pr.par { border-bottom: 0; }
+  body.pixel .pr.par .ic { border-radius: 0; }
+  body.pixel .pr .ef small { font-size: 22px; white-space: nowrap; letter-spacing: 0; }
+  body.pixel .ficha .pct { font-size: 52px; top: 18px; }
+  body.pixel #nuvem .txt { font-size: 36px; line-height: 1; }
+  body.pixel .deg .quem { font-size: 38px; }
+  body.pixel .deg .bloco { font-size: 34px; }
+  body.pixel .deg .pts { font-size: 26px; }
+  body.pixel #aviso { font-size: 80px; line-height: 1.15; padding: 0 30px; }
+  body.pixel #fim h1 { font-size: 84px; line-height: 1.15; }
+  body.pixel #fim .placar-fim { font-size: 50px; }
+  body.pixel #fim .torcedor { font-size: 56px; }
+  body.pixel #fim .prox { font-size: 44px; }
+  body.pixel #sol small { font-size: 26px; bottom: 40px; }
+  body.pixel #chamada { font-size: 38px; }
+  body.pixel .contorno { -webkit-text-stroke: 0;
+    text-shadow: 6px 0 var(--tinta), -6px 0 var(--tinta), 0 6px var(--tinta), 0 -6px var(--tinta),
+                 6px 6px var(--tinta), -6px 6px var(--tinta), 6px -6px var(--tinta), -6px -6px var(--tinta), 0 12px #0007; }
+  body.pixel .ficha .pct, body.pixel #nuvem .txt { -webkit-text-stroke: 0;
+    text-shadow: 4px 0 var(--tinta), -4px 0 var(--tinta), 0 4px var(--tinta), 0 -4px var(--tinta), 4px 4px var(--tinta), -4px -4px var(--tinta), 4px -4px var(--tinta), -4px 4px var(--tinta); }
+  body.pixel #titulo { font-size: 62px; line-height: 1.3; top: 70px; }
+  body.pixel #sol { font-size: 40px; }
+
+  /* bonecos, rostos e ícones em pixel */
+  body.pixel .boneco-svg { filter: url(#px4) drop-shadow(0 6px 0 #0006); }
+  body.pixel .corredor.turbo .boneco-svg { filter: url(#px4) drop-shadow(0 0 0 #fff) drop-shadow(6px 0 0 var(--brilho)) drop-shadow(-6px 0 0 var(--brilho)) drop-shadow(0 -6px 0 var(--brilho)); }
+  .pxemoji { width: 1em; height: 1em; image-rendering: pixelated; vertical-align: middle; }
+  body.pixel .sombra { border-radius: 0; height: 12px; left: 60px; width: 96px; box-shadow: -6px 0 0 #0003, 6px 0 0 #0003; }
+  body.pixel .part { border-radius: 0; }
+  body.pixel .chuva { border-radius: 0; width: 6px; height: 30px; }
+
+  /* caixas quadradas com sombra dura */
+  body.pixel .etq { border-radius: 0; box-shadow: 0 6px 0 #0006, 6px 0 0 var(--tinta), -6px 0 0 var(--tinta), 0 -6px 0 var(--tinta), 0 6px 0 var(--tinta); }
+  body.pixel .ficha { border-radius: 0; border-width: 6px; box-shadow: 0 0 0 6px var(--tinta), 0 12px 0 6px #0006;
+    clip-path: none; }
+  body.pixel .ev { clip-path: polygon(0 0, calc(100% - 24px) 0, calc(100% - 24px) 6px, calc(100% - 18px) 6px, calc(100% - 18px) 12px, calc(100% - 12px) 12px,
+      calc(100% - 12px) 18px, calc(100% - 6px) 18px, calc(100% - 6px) 24px, 100% 24px, 100% calc(100% - 24px), calc(100% - 6px) calc(100% - 24px),
+      calc(100% - 6px) calc(100% - 18px), calc(100% - 12px) calc(100% - 18px), calc(100% - 12px) calc(100% - 12px), calc(100% - 18px) calc(100% - 12px),
+      calc(100% - 18px) calc(100% - 6px), calc(100% - 24px) calc(100% - 6px), calc(100% - 24px) 100%, 0 100%);
+    background: #1B1410e0; font-size: 31px; }
+  body.pixel #nuvem .tubo { border-radius: 0; border-width: 6px; height: 30px;
+    background: repeating-linear-gradient(90deg, #1B1410aa 0 30px, #1B1410 30px 36px); }
+  body.pixel #nuvem .tubo i { background: repeating-linear-gradient(90deg, #CFF3FF 0 30px, #7FD1C7 30px 36px); }
+  body.pixel #chao { background: #1E3A24;
+    background-image: repeating-linear-gradient(90deg, transparent 0 48px, #24472B 48px 96px); }
+  body.pixel #chamada { border-radius: 0; transform: none;
+    background: repeating-linear-gradient(180deg, #8A5530 0 18px, #7A4A26 18px 24px);
+    box-shadow: 0 0 0 6px var(--tinta), 0 18px 0 6px #4A2A12; }
+  body.pixel #chamada .num { border-radius: 0; box-shadow: 0 0 0 6px var(--tinta); }
+  body.pixel .deg .bloco { border-radius: 0; box-shadow: inset 0 -12px 0 #0003, inset 0 6px 0 #fff5; }
+  body.pixel .deg .ponto { border-radius: 0; }
+  body.pixel .confete { width: 18px; height: 18px; }
+  body.pixel #fim { background: #120A16ee;
+    background-image: repeating-linear-gradient(0deg, transparent 0 6px, #00000033 6px 12px); }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <!-- filtros que transformam desenho em blocos de pixel (6 px e 8 px) -->
+  <svg width="0" height="0" style="position:absolute">
+    <filter id="px" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feFlood x="3" y="3" width="1" height="1"/>
+      <feComposite width="6" height="6"/>
+      <feTile result="grade"/>
+      <feComposite in="SourceGraphic" in2="grade" operator="in"/>
+      <feMorphology operator="dilate" radius="3"/>
+    </filter>
+    <filter id="px4" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feFlood x="2" y="2" width="1" height="1"/>
+      <feComposite width="4" height="4"/>
+      <feTile result="grade"/>
+      <feComposite in="SourceGraphic" in2="grade" operator="in"/>
+      <feMorphology operator="dilate" radius="2"/>
+    </filter>
+    <filter id="px2" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feFlood x="4" y="4" width="1" height="1"/>
+      <feComposite width="8" height="8"/>
+      <feTile result="grade"/>
+      <feComposite in="SourceGraphic" in2="grade" operator="in"/>
+      <feMorphology operator="dilate" radius="4"/>
+    </filter>
+  </svg>
+  <div id="mundo">
+    <canvas id="fundo"></canvas>
+    <div id="ceu">
+      <div id="sol" class="display">03:30<small>falta</small></div>
+      <div id="silhueta"></div>
+    </div>
+    <div class="raia" id="raia0">
+      <div class="riscos"></div><div class="chegada"></div>
+      <div class="num-raia display">1</div>
+      <div class="corredor" id="c0"><div class="sombra"></div><div class="etq display" id="nr0"></div></div>
+    </div>
+    <div class="raia" id="raia1">
+      <div class="riscos"></div><div class="chegada"></div>
+      <div class="num-raia display">2</div>
+      <div class="corredor" id="c1"><div class="sombra"></div><div class="etq display" id="nr1"></div></div>
+    </div>
+    <div id="bandeira">🏁</div>
+  </div>
+
+  <div id="titulo" class="display contorno"></div>
+  <div id="trilha">
+    <div class="linha"></div><div class="fim">🏁</div>
+    <div class="ficha" id="f0"><span class="coroa">👑</span><span class="cara"></span><span class="pct">0%</span></div>
+    <div class="ficha" id="f1"><span class="coroa">👑</span><span class="cara"></span><span class="pct">0%</span></div>
+  </div>
+  <div id="feed"></div>
+  <div id="nuvem"><div class="icone">☁️</div><div class="tubo"><i></i></div><div class="txt">Chuva de turbo<br><span id="metaNum">0/100</span></div></div>
+
+  <div id="chao">
+    <div id="presentes"></div>
+    <div id="chamada" class="display"></div>
+    <div id="podio"></div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="aviso" class="display contorno"></div>
+  <div id="especial"></div>
+  <div id="fim"><div id="vencedor"></div><h1 class="display contorno"></h1><div class="placar-fim"></div><div class="torcedor"></div><div class="prox"></div></div>
+</div></div>
+
+<div id="painel">
+  <h4>Painel de teste (simula a live)</h4>
+  <div id="botoes"></div>
+  <div id="status">Ligação com a live: procurando…</div>
+</div>
+
+<script>
+(() => {
+  const C = window.CONFIG, B = window.BONECOS, F = window.FUNDO_PIXEL;
+  const Q = new URLSearchParams(location.search);
+
+  // jogo do dia: vale de "antesMin" antes do horário até "depoisMin" depois (?agora=11:05 simula a hora, ?jogo=1 força)
+  function hojeMs() { const f = Q.get("agora"), d = new Date(); if (f) { const [h, m] = f.split(":").map(Number); d.setHours(h, m || 0, 0, 0); } return d.getTime(); }
+  function inicioJogo() { const J = C.jogoDoDia; return new Date(`${J.data}T${J.horario}:00-03:00`).getTime(); }
+  function jogoNoHorario() {
+    const J = C.jogoDoDia; if (!J || !J.ativo || !J.times || Q.get("jogo") === "0") return false;
+    if (Q.get("jogo") === "1") return true;
+    const ms = hojeMs(), ini = inicioJogo();
+    return ms >= ini - (J.antesMin ?? 60) * 60000 && ms < ini + (J.depoisMin ?? 120) * 60000;
+  }
+  function jogoJaPassou() { const J = C.jogoDoDia; return !!(J && J.ativo && Q.get("jogo") !== "1" && hojeMs() >= inicioJogo() + (J.depoisMin ?? 120) * 60000); }
+  const pixel = (Q.get("estilo") || C.estilo || "pixel") === "pixel";
+  document.body.classList.toggle("pixel", pixel);
+  const $ = s => document.querySelector(s);
+  // Jogo do dia: se "jogoDoDia.ativo" no config.js, os dois lados viram os dois times de futebol.
+  // ?jogo=0 no endereço volta aos corredores normais; ?jogo=1 força o jogo do dia.
+  const JD = C.jogoDoDia, usaJogo = JD && JD.times && Q.get("jogo") === "1";   // corrida é sempre Lula x Bolsomito; times de futebol ficam no futebol.html
+  const T = usaJogo ? JD.times.map((t, i) => { B.registraTime("time" + i, t); return { nome: t.nome, tipo: "time" + i, cor: t.cor || t.camisa, artigo: t.artigo || "o" }; }) : C.times;
+  const calmo = Q.get("calmo") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const forcaTremor = calmo ? 0 : (C.tremor ?? 1);
+  const pra = t => (t.artigo === "a" ? "pra" : "pro");
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const tag = i => `<b style="color:${T[i].cor}">${esc(T[i].nome)}</b>`;
+  document.documentElement.style.setProperty("--a", T[0].cor);
+  document.documentElement.style.setProperty("--b", T[1].cor);
+
+  // ---------- encaixa o palco 1080x1920 na janela ----------
+  // No celular o TikTok corta as laterais (tela mais estreita que 9:16) e cobre o topo e
+  // o rodapé com os botões dele. A margem segura encolhe o jogo para caber no que aparece.
+  // ?cheio=1 desliga (jogo ocupa tudo).
+  const SEG = new URLSearchParams(location.search).has("cheio") ? { lados: 0, cima: 0, baixo: 0 }
+    : Object.assign({ lados: 0.10, cima: 0.13, baixo: 0.09 }, C.areaSegura || {});
+  if (SEG.lados || SEG.cima || SEG.baixo) document.body.classList.add("seguro");
+  function encaixa() {
+    const W = $("#wrap").clientWidth, H = $("#wrap").clientHeight;
+    const w = W * (1 - 2 * SEG.lados), h = H * (1 - SEG.cima - SEG.baixo);
+    const cy = H * (SEG.cima + (1 - SEG.cima - SEG.baixo) / 2) - H / 2;   // desloca o centro
+    $("#stage").style.transform = `translate(-50%, calc(-50% + ${cy}px)) scale(${Math.min(w / 1080, h / 1920)})`;
+  }
+  addEventListener("resize", encaixa); encaixa();
+  new ResizeObserver(encaixa).observe($("#wrap"));
+
+  // ---------- cenário: prédios ao longe e pássaros ----------
+  let predios = "";
+  [[0, 90, 120], [96, 60, 70], [162, 110, 150], [278, 70, 95], [354, 130, 60], [490, 50, 110]].forEach(([x, w, h]) => {
+    predios += `<rect x="${x}" y="${210 - h}" width="${w}" height="${h}" fill="#3A1F3D"/>`;
+    for (let yy = 210 - h + 14; yy < 196; yy += 22) for (let xx = x + 10; xx < x + w - 12; xx += 20)
+      if ((xx * 7 + yy * 3) % 5 < 2) predios += `<rect x="${xx}" y="${yy}" width="8" height="10" fill="#FFD36B" opacity=".55"/>`;
+  });
+  const svgCidade = `<svg xmlns='http://www.w3.org/2000/svg' width='540' height='210'>${predios}<rect y='196' width='540' height='14' fill='#2A1630'/></svg>`;
+  $("#silhueta").style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svgCidade)}")`;
+  const ave = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24'><path d='M2 14Q16 2 30 14Q44 2 58 14' fill='none' stroke='#1B1410' stroke-width='4' stroke-linecap='round'/></svg>`;
+  [[150, 34], [230, 46], [190, 58]].forEach(([y, dur], k) => {
+    const d = document.createElement("div"); d.className = "ave";
+    d.style.top = y + "px"; d.style.animationDuration = dur + "s"; d.style.animationDelay = -k * 13 + "s";
+    d.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(ave)}")`;
+    $("#ceu").appendChild(d);
+  });
+
+  // ---------- bonecos ----------
+  const bonecos = T.map((t, i) => {
+    const b = B.cria(t.tipo, "boneco" + i);
+    $(`#c${i}`).appendChild(b.svg);
+    $(`#c${i}`).style.setProperty("--brilho", t.cor);
+    b.fase = i * 1.7;
+    return b;
+  });
+
+  // ---------- textos fixos ----------
+  $("#titulo").textContent = C.titulo;
+  const LADO_CURTIDA = C.curtidaPara ?? 0, LADO_COMENTARIO = C.comentarioPara ?? 1;
+  // comente o nome para escolher o lado; depois as curtidas vão para o lado escolhido
+  $("#chamada").innerHTML = `<span class="lado" data-p="__comentario">Comente <span class="num" style="background:#9BE7FF">💬</span>${B.rosto(T[0].tipo)} ou ${B.rosto(T[1].tipo)}</span>
+    <span class="lado" data-p="__curtida">e curta <span class="num" style="background:#FF8FAB">❤️</span></span>`;
+
+  // regra de qualquer presente: destaque do config, ou pela faixa de moedas
+  const LISTA = new Map(window.PRESENTES_TIKTOK || []);
+  function ladoFixo(nome) { let h = 7; for (const ch of nome) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 2; }
+  const FAIXAS = C.faixasPresente || [{ de: 1, acao: "impulso", nome: "Impulso", forca: 2 }];
+  function faixaDe(valor) { return FAIXAS.filter(f => valor >= f.de).pop() || FAIXAS[0]; }
+  function regraDe(nome, moedas) {
+    const r = C.presentes[nome] || {};
+    const valor = LISTA.get(nome) || Math.max(1, moedas | 0);
+    const f = faixaDe(valor), esc = valor / f.de;               // esc >= 1: mais caro dentro da faixa = mais forte
+    return { rotulo: r.rotulo || nome, icone: r.icone || "🎁", time: r.time ?? ladoFixo(nome), acao: f.acao,
+      forca: f.acao === "impulso" ? f.forca * valor : f.forca, esc: Math.min(2.5, Math.sqrt(esc)), valor };
+  }  const pares = FAIXAS.map(f => ({ f, itens: Object.entries(C.presentes).filter(([k]) => faixaDe(LISTA.get(k) || 1) === f).sort((a, b) => (a[1].time ?? 0) - (b[1].time ?? 0)) }))
+    .filter(p => p.itens.length);
+  $("#presentes").innerHTML = pares.map(({ f, itens }) => {
+    const v = LISTA.get(itens[0][0]) || f.de;
+    return `<div class="pr par">${itens.map(([k, p]) => `<span class="ic" data-p="${esc(k)}" style="--lado:#FFD36B" title="${esc(p.rotulo)}">${p.icone}</span>`).join("")}
+      <div class="ef">${esc(f.nome)}<small>${v} ${v === 1 ? "moeda" : "moedas"}</small></div></div>`;
+  }).join("");
+  // aparece X segundos, some Y segundos, e repete (?legenda=10 encurta pra testar)
+  const LEG = C.legendaPresentes || { mostra: 300, esconde: 300 };
+  const legTeste = Number(Q.get("legenda")) || 0;
+  let legOn = true;
+  (function cicloLegenda() {
+    $("#presentes").classList.toggle("fora", !legOn);
+    document.body.classList.toggle("legenda", legOn);
+    setTimeout(() => { legOn = !legOn; cicloLegenda(); }, (legTeste || (legOn ? LEG.mostra : LEG.esconde)) * 1000);
+  })();
+
+
+  T.forEach((t, i) => {
+    $(`#nr${i}`).textContent = t.nome; $(`#nr${i}`).style.background = t.cor;
+    $(`#f${i} .cara`).innerHTML = B.rosto(t.tipo);
+    $(`#f${i}`).style.borderColor = t.cor;
+  });
+
+  // ---------- estado ----------
+  let times, apoio, fase, inicio, moedasMeta, fimEm, vencedor = null;
+  // ---------- variedade: cada corrida tem um cenário e um modo diferente ----------
+  const CENS = pixel ? Object.keys(F.CENARIOS) : [];
+  const MODOS = [
+    { id: "normal", nome: "Corrida normal", peso: 3 },
+    { id: "relampago", nome: "Corrida relampago", texto: "⚡ Corrida RELÂMPAGO: pista mais curta!", dist: 0.6, tempo: 0.6, peso: 2 },
+    { id: "comenta", nome: "Comentario vale dobro", texto: "💬 Nesta corrida, COMENTÁRIO vale DOBRO!", com: 2, peso: 2 },
+    { id: "curte", nome: "Curtida vale dobro", texto: "❤️ Nesta corrida, CURTIDA vale DOBRO!", curt: 2, peso: 2 },
+    { id: "vento", nome: "Vento maluco", texto: "🌬️ Vento maluco: rajadas pros dois lados!", vento: true, peso: 2 },
+    { id: "virada", nome: "Corrida da virada", texto: "🔄 Corrida da virada: quem está atrás ganha força extra!", virada: 1.5, peso: 2 },
+  ];
+  const MUSICAS = [{ bpm: 132, tr: 0, desl: 0 }, { bpm: 144, tr: 2, desl: 4 }, { bpm: 124, tr: -3, desl: 2 }, { bpm: 138, tr: 5, desl: 6 }, { bpm: 150, tr: -5, desl: 1 }];
+  let DIST = C.distancia, LIMITE_S = C.tempoMaximo || 210, MOD = MODOS[0], CEN = null, proxClima = 0;
+  let musBPM = 132, musTr = 0, musDesl = 0;
+  const ultimos = { cen: [], mod: [], mus: -1 };
+  function sorteiaNovo(lista, recentes, quantos, peso = () => 1) {
+    const ok = lista.filter(x => !recentes.includes(x));
+    const total = ok.reduce((s, x) => s + peso(x), 0);
+    let r = Math.random() * total;
+    const pick = ok.find(x => (r -= peso(x)) < 0) || ok[0];
+    recentes.push(pick); while (recentes.length > quantos) recentes.shift();
+    return pick;
+  }
+  const escolheCenario = Q.get("cenario");   // ?cenario=noite força um cenário (pra testar)
+  const escolheModo = Q.get("modo");         // ?modo=vento força um modo (pra testar)
+  function sorteiaRodada() {
+    MOD = MODOS.find(m => m.id === escolheModo) || sorteiaNovo(MODOS, ultimos.mod, 2, m => m.peso);
+    DIST = C.distancia * (MOD.dist || 1);
+    LIMITE_S = Math.round((C.tempoMaximo || 210) * (MOD.tempo || 1));
+    if (pixel) CEN = F.cenario(F.CENARIOS[escolheCenario] ? escolheCenario : sorteiaNovo(CENS, ultimos.cen, 3));
+    let m; do { m = Math.floor(Math.random() * MUSICAS.length); } while (m === ultimos.mus && MUSICAS.length > 1);
+    ultimos.mus = m; ({ bpm: musBPM, tr: musTr, desl: musDesl } = MUSICAS[m]);
+    proxClima = performance.now() + 14000 + Math.random() * 10000;
+  }
+  function anunciaRodada() {
+    if (CEN) feed(`${CEN.emoji} <b>${esc(CEN.nome)}</b>${CEN.escorrega ? " — pista escorregadia!" : ""}`, "#9BE7FF");
+    if (MOD.texto) feed(`<b>${esc(MOD.texto)}</b>`, "#FFD36B");
+    if (CEN) aviso(CEN.nome, "#9BE7FF");
+    if (MOD.texto) setTimeout(() => { if (fase === "corrida") { aviso(MOD.nome, "#FFD36B"); som("alerta", 0.5); } }, 3800);
+  }
+  // clima e vento: acontecem em horas sorteadas, nunca no mesmo ritmo
+  setInterval(() => {
+    if (fase !== "corrida" || !times) return;
+    const agora = performance.now();
+    if (agora < proxClima) return;
+    proxClima = agora + 13000 + Math.random() * 14000;
+    const opcoes = [];
+    if (CEN && CEN.escorrega) opcoes.push("escorrega");
+    if (MOD.vento) opcoes.push("vento");
+    if (!opcoes.length) return;
+    const o = opcoes[Math.floor(Math.random() * opcoes.length)];
+    if (o === "escorrega") {
+      const lider = times[0].pos >= times[1].pos ? 0 : 1, i = Math.random() < 0.6 ? lider : 1 - lider;
+      if (caido(i, agora)) return;
+      times[i].caiuDesde = agora; times[i].caiuAte = agora + 900; times[i].impulso *= 0.4;
+      const onde = CEN.clima === "neve" ? "no gelo" : "na pista molhada";
+      feed(`${CEN.emoji} ${tag(i)} escorregou ${onde}!`, "#9BE7FF"); flutua(i, CEN.clima === "neve" ? "❄️ Gelo!" : "💦 Escorregou!", "#9BE7FF"); poeira(i, 8, true); som("queda", 0.5);
+    } else {
+      const i = Math.random() < 0.5 ? 0 : 1;
+      empurra(i, 7); esforco(i, 500);
+      feed(`🌬️ Rajada de vento a favor ${pra(T[i])} ${tag(i)}!`, T[i].cor); flutua(i, "🌬️ Rajada!", T[i].cor); som("impulso", 0.6);
+    }
+  }, 1000);
+
+  function novaCorrida() {
+    sorteiaRodada();
+    times = T.map(() => ({ pos: 0, vel: 0, impulso: 0, caiuDesde: 0, caiuAte: 0, turboAte: 0, impulsoAte: 0, moedas: 0, presentes: 0 }));
+    apoio = new Map(); moedasMeta = 0; fase = "corrida"; inicio = performance.now(); vencedor = null;
+    $("#fim").classList.remove("on");
+    document.querySelectorAll(".confete").forEach(p => p.remove());
+    $("#feed").innerHTML = "";
+    feed(`Nova corrida! Escolha seu time no chat`, "#FFD36B");
+    anunciaRodada();
+    atualizaPodio(); atualizaMeta();
+    avisouFinal = false; som("largada", 0.9);
+    if (E) E.rodada();
+  }
+  let E = null;   // engajamento (engaja.js), criado mais abaixo
+  let avisouFinal = false;
+  const atras = () => (times[0].pos <= times[1].pos ? 0 : 1);
+  const timeDe = () => atras();
+
+  // ---------- sensação: tremor por "trauma" que decai em tempo real ----------
+  let trauma = 0, tt = 0;
+  const ultimoBalao = [0, 0];
+  let agito = 0;                                       // torcida pula mais depois de efeitos grandes
+  const treme = q => { trauma = Math.min(1, trauma + q); agito = Math.min(1, agito + q); };
+  if (pixel) F.inicia($("#fundo"), T);
+
+  // emoji em pixel: desenha pequeno (16 px) e amplia sem suavizar
+  function emojiPixel(ch, n = 16) {
+    const cv = document.createElement("canvas"); cv.width = n; cv.height = n; cv.className = "pxemoji";
+    const c = cv.getContext("2d");
+    c.font = `${n - 2}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(ch, n / 2, n / 2 + 1);
+    const img = c.getImageData(0, 0, n, n), d = img.data;
+    for (let k = 3; k < d.length; k += 4) d[k] = d[k] < 110 ? 0 : 255;   // borda dura, sem meio-termo
+    c.putImageData(img, 0, 0);
+    return cv;
+  }
+  // rosto em pixel: desenha o desenho do rosto em 24x24 e amplia
+  function pixelaRostos() {
+    document.querySelectorAll("svg.rosto-svg").forEach(svg => {
+      const n = 24, cv = document.createElement("canvas");
+      cv.width = n; cv.height = n; cv.className = "rosto-svg pxemoji";
+      const img = new Image();
+      img.onload = () => {
+        const c = cv.getContext("2d");
+        c.drawImage(img, 0, 0, n, n);
+        const d = c.getImageData(0, 0, n, n);
+        for (let k = 3; k < d.data.length; k += 4) d.data[k] = d.data[k] < 110 ? 0 : 255;
+        c.putImageData(d, 0, 0);
+      };
+      img.src = "data:image/svg+xml," + encodeURIComponent(svg.outerHTML);
+      svg.replaceWith(cv);
+    });
+  }
+  function pixelaEmojis() {
+    if (!pixel) return;
+    pixelaRostos();
+    document.querySelectorAll(".pr .ic, #nuvem .icone, #bandeira, #trilha .fim, .ficha .coroa").forEach(el => {
+      const ch = el.textContent.trim();
+      if (!ch) return;
+      el.textContent = ""; el.appendChild(emojiPixel(ch));
+    });
+  }
+  let flashes = [];
+  function flash(cor) {
+    if (calmo) return;
+    const agora = performance.now();
+    flashes = flashes.filter(t => agora - t < 1000);
+    if (flashes.length >= 3) return;                    // no máximo 3 piscadas por segundo
+    flashes.push(agora);
+    $("#flash").animate([{ opacity: .32, background: cor }, { opacity: 0, background: cor }], { duration: 450, easing: "ease-out" });
+  }
+
+  // ---------- partículas ----------
+  let vivas = 0;
+  const xDe = i => parseFloat($(`#c${i}`).dataset.x || 0);
+  function poeira(i, n, forte) {
+    const x = xDe(i) + 100;
+    for (let k = 0; k < n; k++) {
+      if (vivas > 90) return;
+      vivas++;
+      const d = document.createElement("div"); d.className = "part";
+      const s = (forte ? 22 : 14) + Math.random() * 20;
+      Object.assign(d.style, { left: x - 20 + Math.random() * 40 + "px", top: 290 + Math.random() * 20 + "px", width: s + "px", height: s + "px",
+        background: Math.random() < .5 ? "#E7B48F" : "#CF8A63" });
+      d.style.setProperty("--dx", -(50 + Math.random() * (forte ? 220 : 110)) + "px");
+      d.style.setProperty("--dy", -(Math.random() * 60) + "px");
+      d.style.animation = `poeira ${0.45 + Math.random() * 0.45}s ease-out forwards`;
+      d.addEventListener("animationend", () => { d.remove(); vivas--; });
+      $(`#raia${i}`).appendChild(d);
+    }
+  }
+  function flutua(i, html, cor) {
+    const d = document.createElement("div");
+    d.className = "flutua display contorno"; d.innerHTML = html; d.style.color = cor;
+    d.style.left = Math.min(xDe(i) + 150 + Math.random() * 60, 760) + "px";
+    d.style.top = (10 + Math.random() * 50) + "px";
+    $(`#raia${i}`).appendChild(d); setTimeout(() => d.remove(), 1200);
+  }
+  function pulsaPresente(chave) {
+    const el = document.querySelector(`[data-p="${CSS.escape(chave)}"]`);
+    if (!el) return; el.classList.remove("pulso"); void el.offsetWidth; el.classList.add("pulso");
+  }
+  function aviso(texto, cor) {
+    const a = $("#aviso"); a.textContent = texto; a.style.color = cor;
+    a.classList.remove("on"); void a.offsetWidth; a.classList.add("on");
+  }
+
+  // ---------- telinhas ----------
+  function feed(html, cor) {
+    const d = document.createElement("div");
+    d.className = "ev"; d.style.borderLeftColor = cor; d.innerHTML = html;
+    const f = $("#feed"); f.prepend(d);
+    while (f.children.length > 3) f.lastChild.remove();
+    [...f.children].forEach((el, k) => (el.style.opacity = 1 - k * 0.22));
+  }
+  function atualizaMeta() {
+    const p = Math.min(1, moedasMeta / C.metaMoedas);
+    $("#metaNum").textContent = `${moedasMeta}/${C.metaMoedas}`;
+    $("#nuvem .tubo i").style.width = p * 100 + "%";
+    $("#nuvem .icone").style.filter = `drop-shadow(0 6px 0 #0004) brightness(${1 - p * 0.45})`;
+  }
+  function atualizaPodio() {
+    const top = [...apoio.values()].sort((a, b) => b.pontos - a.pontos).slice(0, 3);
+    const ordem = [1, 0, 2], alt = [140, 100, 68];   // mostra 2º, 1º, 3º; altura pela colocação
+    $("#podio").innerHTML = ordem.map(k => {
+      const u = top[k];
+      const cor = u ? T[u.time].cor : "#FFF6E033";
+      return `<div class="deg"><div class="quem">${u ? `<i class="ponto" style="background:${cor}"></i>${esc(u.nick)}` : `<span style="opacity:.45">${k === 0 ? "Seu nome aqui" : "—"}</span>`}</div>
+        <div class="bloco" style="height:${alt[k]}px;background:${cor}">${k + 1}º<span class="pts">${u ? u.pontos + " pts" : ""}</span></div></div>`;
+    }).join("");
+  }
+
+  // ---------- sons ----------
+  const somLigado = C.sons !== false && Q.get("mudo") !== "1";
+  const ultimoSom = {};
+  function som(nome, vol = 1, intervalo = 0) {
+    if (!somLigado) return;
+    const agora = performance.now();
+    if (intervalo && agora - (ultimoSom[nome] || -1e9) < intervalo) return;
+    ultimoSom[nome] = agora;
+    const v = Math.max(0, Math.min(1, vol * (C.volume ?? 0.8)));
+    if (window.__somLog) window.__somLog(nome, v);
+    const a = new Audio(`sons/${nome}.ogg`); a.volume = v; a.play().catch(() => {});
+  }
+
+  // ---------- trilha de fundo: musiquinha de videogame feita aqui mesmo (sem arquivo de fora) ----------
+  // Toca em laço, baixinho, por baixo dos efeitos. ?mudo=1 ou musica:false no config.js desliga.
+  const musicaLigada = somLigado && C.musica !== false && Q.get("musica") !== "0";
+  let ctxMus = null, musVol = null;
+  function iniciaMusica() {
+    if (!musicaLigada || ctxMus) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctxMus = new AC();
+    musVol = ctxMus.createGain(); musVol.gain.value = C.volumeMusica ?? 0.16; musVol.connect(ctxMus.destination);
+    // andamento, tom e ordem da melodia mudam a cada corrida (musBPM, musTr, musDesl)
+    const hz = n => 440 * Math.pow(2, (n + musTr - 69) / 12);  // nota MIDI -> Hz
+    // progressão alegre (C - Am - F - G) com cara de samba-arcade
+    const acordes = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
+    const baixo = [36, 33, 29, 31];
+    const mel = [
+      [72, 0, 76, 79, 0, 76, 72, 74], [76, 0, 72, 69, 0, 72, 76, 0],
+      [77, 0, 76, 74, 72, 0, 69, 72], [74, 0, 71, 74, 79, 0, 77, 74],
+      [72, 76, 79, 84, 0, 79, 76, 0], [81, 0, 79, 76, 72, 0, 76, 0],
+      [77, 81, 84, 81, 77, 0, 74, 77], [79, 0, 0, 74, 71, 0, 67, 0],
+    ];
+    function nota(tipo, f, t, dur, vol) {
+      const o = ctxMus.createOscillator(), g = ctxMus.createGain();
+      o.type = tipo; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g); g.connect(musVol); o.start(t); o.stop(t + dur + 0.02);
+    }
+    function chimbal(t, vol) {
+      const n = ctxMus.createBufferSource(), b = ctxMus.createBuffer(1, 2205, 44100), d = b.getChannelData(0);
+      for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / d.length);
+      const f = ctxMus.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 6000;
+      const g = ctxMus.createGain(); g.gain.value = vol;
+      n.buffer = b; n.connect(f); f.connect(g); g.connect(musVol); n.start(t);
+    }
+    let compasso = 0, proximo = ctxMus.currentTime + 0.1;
+    (function agenda() {
+      while (proximo < ctxMus.currentTime + 1.2) {
+        const colc = 60 / musBPM / 2;                // colcheia
+        const c = (compasso + musDesl) % 8, a = c % 4;
+        for (let k = 0; k < 8; k++) {
+          const t = proximo + k * colc;
+          if (k % 2 === 0) nota("triangle", hz(baixo[a] + (k === 4 ? 7 : 0)), t, colc * 1.8, 0.5);
+          if (k === 2 || k === 6 || k === 3 && c % 2) nota("square", hz(acordes[a][k % 3]), t, colc * 0.7, 0.05);
+          const m = mel[c][k]; if (m) nota("square", hz(m), t, colc * 0.9, 0.09);
+          chimbal(t, k % 2 ? 0.05 : 0.11);
+        }
+        proximo += 8 * colc; compasso++;
+      }
+      setTimeout(agenda, 300);
+    })();
+    // navegador comum só toca depois de um clique; o LIVE Studio toca direto
+    if (ctxMus.state === "suspended") addEventListener("pointerdown", () => ctxMus.resume(), { once: true });
+  }
+  iniciaMusica();
+
+  // ---------- voz ----------
+  const vozLigada = C.voz || Q.get("voz") === "1";
+  function fala(t) {
+    if (!vozLigada || !window.speechSynthesis || speechSynthesis.pending) return;
+    const u = new SpeechSynthesisUtterance(t); u.lang = "pt-BR"; u.rate = 1.1;
+    speechSynthesis.speak(u);
+  }
+
+  // ---------- regras do jogo ----------
+  function pontua(user, nick, i, pts) {
+    const a = apoio.get(user) || { nick, time: i, pontos: 0 };
+    a.pontos += pts; a.nick = nick; a.time = i; apoio.set(user, a);
+    atualizaPodio();
+  }
+  function empurra(i, forca) { if (MOD.virada && i === atras()) forca *= MOD.virada; times[i].impulso = Math.min(C.impulsoMaximo || 18, times[i].impulso + forca); }
+  const caido = (i, agora = performance.now()) => agora < times[i].caiuAte;
+  function esforco(i, ms) { times[i].impulsoAte = Math.max(times[i].impulsoAte, performance.now() + ms); }
+
+  // comentário com o nome de um personagem empurra esse personagem (13 e 22 são os números de urna)
+  const PALAVRAS = T.map(t => ({ lula: ["lula", "papai", "13", "pt"], bolsonaro: ["bolso", "mito", "bozo", "jair", "22"] }[t.tipo]
+    || String(t.nome).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().split(/s+/).filter(w => w.length >= 3)));
+  function ladoDoTexto(texto) {
+    const t = " " + String(texto || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() + " ";
+    const tem = PALAVRAS.map(ws => ws.some(w => /^d+$|^pt$/.test(w) ? new RegExp("(^|\D)" + w + "(\D|$)").test(t) && (w !== "pt" || / pt /.test(t)) : t.includes(w)));
+    return tem[0] !== tem[1] ? (tem[0] ? 0 : 1) : null;
+  }
+  // lado que cada pessoa escolheu ao comentar o nome (vale a live inteira)
+  const escolha = new Map();
+  const ladoDaCurtida = user => escolha.get(user) ?? atras();   // quem não escolheu ajuda quem está perdendo
+  const eventos = {
+    chat({ user, nick, texto }) {
+      if (fase !== "corrida" || !String(texto || "").trim()) return;
+      const nomeado = ladoDoTexto(texto), i = nomeado ?? LADO_COMENTARIO;
+      if (nomeado !== null) escolha.set(user, nomeado);
+      empurra(i, (C.comentarioForca ?? 0.6) * (MOD.com || 1)); esforco(i, 200);
+      pontua(user, nick, i, 1);
+      const agora = performance.now();
+      if (agora - (ultimoBalao[i] || 0) > 350) { ultimoBalao[i] = agora; flutua(i, "💬", T[i].cor); }
+      pulsaPresente("__comentario"); som("comentario", 0.5, 140);
+    },
+    curtida({ user, nick, qtd }) {
+      if (fase !== "corrida") return;
+      const i = ladoDaCurtida(user), n = Math.max(1, qtd | 0);
+      empurra(i, n * C.curtidaForca * (MOD.curt || 1));
+      if (n >= 10 || Math.random() < 0.3) { flutua(i, `❤️+${n}`, "#FF8FAB"); esforco(i, 250); }
+      pulsaPresente("__curtida"); treme(0.05); som("curtida", 0.5, 140);
+      pontua(user, nick, i, Math.ceil(n / 10));
+    },
+    seguiu({ user, nick }) {
+      if (fase !== "corrida") return;
+      const i = timeDe(user);
+      empurra(i, C.seguirForca); esforco(i, 400);
+      feed(`<b>${esc(nick)}</b> seguiu e ajudou ${tag(i)}`, T[i].cor);
+      flutua(i, "⭐ Seguiu!", "#FFD36B"); poeira(i, 5); som("presente", 0.8);
+    },
+    presente({ user, nick, presente, moedas, qtd }) {
+      if (fase !== "corrida") return;
+      const regra = regraDe(presente, moedas), n = Math.max(1, qtd | 0), valor = regra.valor * n;
+      // o presente vai pro lado que a pessoa escolheu no chat (ou pra quem está perdendo)
+      const i = ladoDaCurtida(user), nome = regra.rotulo, icone = regra.icone, acao = regra.acao;
+      const forca = regra.forca * n, k = regra.esc * Math.min(2, Math.sqrt(n));   // k: duração extra p/ presente caro ou em quantidade
+      const agora = performance.now();
+      times[i].moedas += valor; times[i].presentes += n;
+      pontua(user, nick, i, valor);
+      pulsaPresente(presente);
+      const x = n > 1 ? ` x${n}` : "";
+
+      if (acao === "mega") {                                       // efeito máximo: turbo + o rival cai
+        const alvo = 1 - i, ta = times[alvo];
+        if (!caido(alvo, agora)) ta.caiuDesde = agora;
+        ta.caiuAte = Math.max(ta.caiuAte, agora) + 3000 * k; ta.impulso = 0; ta.turboAte = 0;
+        empurra(i, forca); esforco(i, 1200); times[i].turboAte = agora + 4000 * k;
+        feed(`${icone} <b>${esc(nick)}</b> mandou ${esc(nome)}${x}: MEGA ${pra(T[i])} ${tag(i)}!`, T[i].cor);
+        flutua(i, "🚀 MEGA!", T[i].cor); flutua(alvo, "💥 Caiu!", "#FF4D6D"); poeira(i, 24, true); poeira(alvo, 14, true);
+        aviso(`MEGA ${pra(T[i])} ${T[i].nome}!`, T[i].cor);
+        treme(1); flash(T[i].cor); som("turbo", 1); som("queda", 0.8);
+        fala(`${nick} mandou um mega presente ${pra(T[i])} ${T[i].nome}`);
+        especial(i);
+      } else if (acao === "escorrega") {                                  // efeito grande: o rival cai
+        const alvo = 1 - i, ta = times[alvo];
+        const dur = Math.max(1.4, regra.forca) * 1000 * k;
+        if (!caido(alvo, agora)) ta.caiuDesde = agora;
+        ta.caiuAte = Math.max(ta.caiuAte, agora) + (caido(alvo, agora) ? dur * 0.5 : dur);
+        ta.impulso = 0; ta.turboAte = 0;
+        feed(`${icone} <b>${esc(nick)}</b> derrubou ${T[alvo].artigo} ${tag(alvo)}!`, T[i].cor);
+        flutua(alvo, "💥 Caiu!", "#FF4D6D"); poeira(alvo, 14, true);
+        aviso(`${T[alvo].nome} caiu!`, "#FF6B81");
+        treme(0.75); flash("#FF4D6D"); som("queda", 0.8);
+        fala(`${nick} derrubou ${T[alvo].artigo} ${T[alvo].nome}`);
+        especial(i);
+      } else if (acao === "turbo") {                               // efeito grande: sprint com rastro
+        empurra(i, forca); esforco(i, 900);
+        times[i].turboAte = agora + 2800 * k;
+        feed(`${icone} <b>${esc(nick)}</b> mandou turbo ${pra(T[i])} ${tag(i)}${x}`, T[i].cor);
+        flutua(i, "🚀 Turbo!", T[i].cor); poeira(i, 18, true);
+        aviso(`Turbo ${pra(T[i])} ${T[i].nome}!`, T[i].cor);
+        treme(0.6); flash(T[i].cor); som("turbo", 0.9);
+        fala(`${nick} mandou turbo ${pra(T[i])} ${T[i].nome}`);
+        if (regra.valor >= 100) especial(i);
+      } else {                                                     // efeito médio: arrancada
+        empurra(i, forca); esforco(i, 700);
+        feed(`${icone} <b>${esc(nick)}</b> mandou ${esc(nome)}${x} ${pra(T[i])} ${tag(i)}`, T[i].cor);
+        for (let k = 0; k < Math.min(n, 4); k++) setTimeout(() => flutua(i, `${icone} Impulso`, T[i].cor), k * 140);
+        poeira(i, 8); treme(0.3); som("impulso", 0.8); som("presente", 0.5);
+        fala(`${nick} mandou ${nome}`);
+      }
+
+      moedasMeta += valor;
+      if (moedasMeta >= C.metaMoedas) {
+        moedasMeta %= C.metaMoedas;
+        const j = atras();
+        empurra(j, 20); times[j].turboAte = agora + 4000; esforco(j, 1200);
+        aviso(`Chuva de turbo!`, "#CFF3FF");
+        feed(`☔ <b>Meta batida!</b> Chuva de turbo ${pra(T[j])} ${tag(j)}`, "#CFF3FF");
+        chover(j); treme(0.9); flash("#CFF3FF"); som("chuva", 0.8);
+      }
+      atualizaMeta();
+    },
+  };
+  // quem chega na live ganha boas-vindas e o convite para escolher um lado
+  let ultimaBoasVindas = 0, ultimoMovimento = performance.now();
+  eventos.entrou = ({ nick }) => {
+    const agora = performance.now();
+    if (agora - ultimaBoasVindas < 3500) return;
+    ultimaBoasVindas = agora;
+    feed(`👋 <b>${esc(nick)}</b> chegou! comente LULA ou BOLSONARO e suas curtidas vão pro seu lado!`, "#9BE7FF");
+  };
+  eventos.publico = () => {};
+  // chamadas que se revezam quando a live fica parada
+  const CHAMADAS = [
+    () => [`❤️ Escolheu seu lado? Agora toque na tela: ele corre!`, "#FF8FAB"],
+    () => [`❤️ Ainda não escolheu? Sua curtida ajuda quem está perdendo!`, "#FF8FAB"],
+    () => [`💬 Comente LULA ou BOLSONARO: o seu corre mais!`, "#FFD36B"],
+    () => [`⭐ Seguir empurra quem está perdendo!`, "#FFD36B"],
+    () => [`📤 Compartilhe e chame sua torcida!`, "#9BE7FF"],
+    () => [`⭐ Siga a live para virar o maior torcedor!`, "#FFD36B"],
+  ];
+  let chamadaN = 0, chamadaUlt = -1, ultimaChamada = 0;
+  setInterval(() => {
+    const agora = performance.now();
+    if (fase !== "corrida" || agora - ultimoMovimento < 9000 || agora - ultimaChamada < 14000) return;
+    ultimaChamada = agora;
+    let k; do { k = Math.floor(Math.random() * CHAMADAS.length); } while (k === chamadaUlt && CHAMADAS.length > 1); chamadaUlt = k; chamadaN++;
+    const [txt, cor] = CHAMADAS[k]();
+    feed(`<b>${esc(txt)}</b>`, cor);
+    if (chamadaN % 3 === 1) { aviso(txt.replace(/^\S+\s/, ""), cor); som("alerta", 0.4); }
+  }, 1000);
+
+  window.evento = e => {
+    if (e.tipo !== "entrou" && e.tipo !== "publico") ultimoMovimento = performance.now();
+    try { eventos[e.tipo] && eventos[e.tipo](e); } catch (err) { console.error(err); }
+    try { E && E.evento(e); } catch (err) { console.error(err); }
+  };
+
+  // ---------- engajamento: meta de curtidas, desafio relâmpago, palpite e lance automático ----------
+  function premioTurbo(i, texto) {
+    const agora = performance.now();
+    empurra(i, 14); esforco(i, 900); times[i].turboAte = Math.max(times[i].turboAte, agora) + 3500;
+    flutua(i, "🚀 Turbo!", T[i].cor); poeira(i, 18, true); aviso(texto, T[i].cor);
+    treme(0.6); flash(T[i].cor); som("turbo", 0.9);
+  }
+  E = ENGAJA.cria({
+    palco: $("#stage"), T, ladoCurtida: LADO_CURTIDA, ladoComentario: LADO_COMENTARIO, esc,
+    ladoDe: e => e.tipo === "curtida" ? ladoDaCurtida(e.user) : (ladoDoTexto(e.texto) ?? LADO_COMENTARIO),
+    meta: { left: 776, top: 706, width: 252 },
+    cartao: { left: 36, top: 36, width: 730 },
+    ativo: () => fase === "corrida",
+    podeDesafio: () => LIMITE_S * 1000 - (performance.now() - inicio) > 45000,
+    aviso, feed, som,
+    premioMeta: { nome: "Turbo pra quem está atrás", curto: "Turbo", da: () => premioTurbo(atras(), "Meta de curtidas!") },
+    premioDesafio: { nome: "um TURBO", da: i => premioTurbo(i, `Desafio: turbo ${pra(T[i])} ${T[i].nome}!`) },
+    lanceAuto() {
+      const agora = performance.now(), a = atras(), l = 1 - a;
+      const r = Math.random();
+      if (r < 0.3) {
+        empurra(a, 8); times[a].turboAte = Math.max(times[a].turboAte, agora) + 1500;
+        feed(`🎲 Lance da corrida: vento a favor ${pra(T[a])} ${tag(a)}!`, T[a].cor); flutua(a, "🌬️ Vento!", T[a].cor); som("impulso", 0.7);
+      } else if (r < 0.5) {
+        empurra(a, 11); esforco(a, 700);
+        feed(`🎲 Lance da corrida: ${tag(a)} achou um atalho!`, T[a].cor); flutua(a, "🛤️ Atalho!", T[a].cor); poeira(a, 10, true); som("impulso", 0.7);
+      } else if (r < 0.7) {
+        times[l].impulso *= 0.2; times[l].turboAte = 0;
+        feed(`🎲 Lance da corrida: ${tag(l)} sentiu câimbra e perdeu o embalo!`, "#FF6B81"); flutua(l, "😫 Câimbra!", "#FF6B81"); som("queda", 0.4);
+      } else if (r < 0.82) {
+        empurra(0, 6); empurra(1, 6); esforco(0, 500); esforco(1, 500);
+        feed(`🎲 Lance da corrida: a torcida gritou e os dois aceleraram!`, "#FFD36B"); treme(0.25); som("alerta", 0.4);
+      } else if (!caido(l, agora)) {
+        times[l].caiuDesde = agora; times[l].caiuAte = agora + 1200; times[l].impulso = 0;
+        feed(`🎲 Lance da corrida: ${tag(l)} tropeçou!`, "#FF6B81"); flutua(l, "🍌 Tropeçou!", "#FF6B81"); poeira(l, 10, true); som("queda", 0.6);
+      }
+    },
+  });
+  if (fase === "corrida") E.rodada();
+
+  function chover(j) {
+    for (let k = 0; k < 40; k++) setTimeout(() => {
+      const d = document.createElement("div"); d.className = "chuva";
+      d.style.left = Math.random() * 1080 + "px"; d.style.top = (j === 0 ? 690 : 1030) + Math.random() * 80 + "px";
+      $("#mundo").appendChild(d); setTimeout(() => d.remove(), 700);
+    }, k * 45);
+  }
+
+  // ---------- animação especial de cada corredor (empurrão grande e vitória) ----------
+  // Desenhos em pixel feitos aqui mesmo (sem imagem de fora).
+  function sprite(mapa, cores) {
+    const cv = document.createElement("canvas"); cv.width = mapa[0].length; cv.height = mapa.length;
+    const g = cv.getContext("2d");
+    mapa.forEach((linha, y) => [...linha].forEach((ch, x) => { if (cores[ch]) { g.fillStyle = cores[ch]; g.fillRect(x, y, 1, 1); } }));
+    return cv.toDataURL();
+  }
+  const IMG_PICANHA = sprite([
+    "...ffffffffff...",
+    ".ffFFFFFFFFFFff.",
+    "fFFFFFFFFFFFFFFf",
+    "dMMMMMMMMMMMMMMd",
+    "dMgMMPPPPPgMMMMd",
+    "dMMgMPPPPPPgMMMd",
+    ".dMMgPPPPPPMgMd.",
+    "..dMMMgMMMMMMd..",
+    "...ddddddddd....",
+  ], { f: "#D9C39A", F: "#F3E2BF", M: "#C0392B", d: "#8E2420", P: "#E06666", g: "#4A2018" });
+  const IMG_BANDEIRA = (() => {
+    const W = 44, H = 30, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const px = x + 0.5, py = y + 0.5;
+      let cor = "#009C3B";
+      if (Math.abs(px - 22) / 18 + Math.abs(py - 15) / 12 <= 1) cor = "#FFDF00";
+      const dc = Math.hypot(px - 22, py - 15);
+      if (dc <= 7.6) {
+        cor = "#002776";
+        const db = Math.hypot(px - 22, py - 31);
+        if (db >= 15 && db <= 16.6) cor = "#FFFFFF";
+        else if (db > 16.6 && (x * 7 + y * 13) % 11 === 0) cor = "#FFFFFF";   // estrelinhas
+      }
+      g.fillStyle = cor; g.fillRect(x, y, 1, 1);
+    }
+    return cv.toDataURL();
+  })();
+
+  let especialAte = 0, espId = 0;
+  function especial(i, forcar = false) {
+    const agora = performance.now();
+    if (agora < especialAte && !forcar) return;            // um de cada vez (a vitória passa na frente)
+    const fn = { lula: espLula, bolsonaro: espBolso }[T[i].tipo];
+    if (!fn) return;
+    const box = $("#especial"), id = ++espId, DUR = 3400;
+    box.innerHTML = ""; box.classList.remove("on"); void box.offsetWidth; box.classList.add("on");
+    especialAte = agora + DUR;
+    fn(box, i, id, DUR);
+    setTimeout(() => { if (id === espId) { box.classList.remove("on"); box.innerHTML = ""; } }, DUR);
+  }
+  function faixa(box, texto, cor) {
+    const f = document.createElement("div"); f.className = "faixa display contorno";
+    f.textContent = texto; f.style.color = cor; box.appendChild(f);
+  }
+  function heroi(box, tipo) {
+    const h = document.createElement("div"); h.className = "heroi";
+    const b = B.cria(tipo, "esp" + Date.now(), false);
+    h.appendChild(b.svg); box.appendChild(h);
+    return b;
+  }
+  function anima(id, dur, fn) {
+    const t0 = performance.now();
+    (function passo(agora) {
+      if (id !== espId || agora - t0 > dur) return;
+      fn((agora - t0) / 1000, agora);
+      requestAnimationFrame(passo);
+    })(t0);
+  }
+
+  // Papai Lula: chuva de picanha, ele acenando de chapéu.
+  function espLula(box, i, id, DUR) {
+    for (let k = 0; k < 46; k++) {
+      const p = document.createElement("img"); p.className = "picanha"; p.src = IMG_PICANHA;
+      const w = 110 + Math.random() * 70;
+      p.style.width = w + "px"; p.style.height = w * 9 / 16 + "px";
+      p.style.left = Math.random() * 1080 - 40 + "px";
+      p.style.setProperty("--dx", (Math.random() * 200 - 100) + "px");
+      p.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+      p.style.animationDuration = 1.6 + Math.random() * 1.2 + "s";
+      p.style.animationDelay = Math.random() * 1.6 + "s";
+      box.appendChild(p);
+    }
+    const b = heroi(box, "lula");
+    faixa(box, "CHUVA DE PICANHA!", T[i].cor);
+    anima(id, DUR, (t, agora) => {
+      B.posa(b, { vel01: 0, vitoria: true }, 1 / 60, agora / 1000);
+      // braço da frente acena para o lado, sem tapar o rosto
+      b.bF[0].setAttribute("transform", `rotate(${-80 + 5 * Math.sin(t * 9)})`);
+      b.bF[1].setAttribute("transform", `rotate(${-60 + 15 * Math.sin(t * 9)})`);
+    });
+    treme(0.5); som("chuva", 0.8); som("turbo", 0.5);
+  }
+
+  // Bolsomito: bandeira do Brasil atrás e "arminha" com a mão atirando estrelinhas.
+  function espBolso(box, i, id, DUR) {
+    const band = document.createElement("img"); band.className = "bandeira"; band.src = IMG_BANDEIRA;
+    box.appendChild(band);
+    const b = heroi(box, "bolsonaro");
+    const NS = "http://www.w3.org/2000/svg";
+    const dedos = [b.bF[1], b.bT[1]].map(ant => {
+      const g = document.createElementNS(NS, "g");
+      g.innerHTML = `<rect x="-3.5" y="52" width="7" height="22" rx="3.5" fill="${B.TIPOS.bolsonaro.pele}"/>
+                     <rect x="4" y="38" width="14" height="7" rx="3.5" fill="${B.TIPOS.bolsonaro.pele}"/>`;
+      ant.appendChild(g); return g.firstElementChild;
+    });
+    faixa(box, "BOLSOMITO MITOU!", T[i].cor);
+    const st = $("#stage");
+    let proximo = 0.5, lado = 0;
+    anima(id, DUR, t => {
+      const tiro = t > 0.45 && t < 2.7;
+      const coice = tiro ? Math.max(0, 1 - ((t * 6) % 1) * 3) : 0;   // tranco a cada tiro
+      b.bF[0].setAttribute("transform", `rotate(${-90 - 14 * (lado === 0 ? coice : 0)})`);
+      b.bT[0].setAttribute("transform", `rotate(${-78 - 14 * (lado === 1 ? coice : 0)})`);
+      b.bF[1].setAttribute("transform", "rotate(0)"); b.bT[1].setAttribute("transform", "rotate(0)");
+      b.raiz.setAttribute("transform", `translate(0 ${(-4 * Math.abs(Math.sin(t * 9))).toFixed(1)})`);
+      if (tiro && t >= proximo) {
+        proximo += 1 / 6; lado = 1 - lado;
+        const sr = st.getBoundingClientRect(), esc = sr.width / 1080;
+        const r = dedos[lado].getBoundingClientRect();
+        const x = (r.right - sr.left) / esc, y = (r.top + r.height / 2 - sr.top) / esc;
+        for (let k = 0; k < 3; k++) {
+          const d = document.createElement("div"); d.className = "tiro";
+          d.style.left = x + "px"; d.style.top = y - 27 + "px";
+          d.style.background = ["#FFDF00", "#2EB84F", "#FFFFFF", "#3A7BFF"][(k + lado) % 4];
+          d.style.boxShadow = "0 0 0 6px #0006";
+          d.style.setProperty("--dx", 600 + Math.random() * 300 + "px");
+          d.style.setProperty("--dy", (Math.random() * 260 - 130) + "px");
+          d.style.animationDelay = k * 0.05 + "s";
+          box.appendChild(d); setTimeout(() => d.remove(), 800);
+        }
+        const pa = document.createElement("div"); pa.className = "pa display contorno"; pa.textContent = "PÁ!";
+        pa.style.color = "#FFDF00"; pa.style.left = x + 20 + Math.random() * 60 + "px"; pa.style.top = y - 110 + Math.random() * 40 + "px";
+        box.appendChild(pa); setTimeout(() => pa.remove(), 650);
+        som("impulso", 0.6); treme(0.15);
+      }
+    });
+    som("turbo", 0.5);
+  }
+
+  // ---------- laço principal ----------
+  let ultimo = performance.now(), chao = 0, longe = 0, acum = [0, 0], fimBoneco = null;
+  const pistaW = 1080 - 110 - 40 - 190;   // até a linha de chegada
+  const trilhaW = 1080 - 120 - 70;
+  const VEL_MAX = (C.velocidadeBase || 2.2) + (C.impulsoMaximo || 18) * 0.9;
+  function quadro(agora) {
+    const dt = Math.min(0.1, (agora - ultimo) / 1000); ultimo = agora;
+    const seg = agora / 1000;
+
+    trauma = Math.max(0, trauma - 1.4 * dt); tt += dt * 30;
+    const s = trauma * trauma * forcaTremor;
+    $("#mundo").style.transform = s > 0.001
+      ? `translate(${(22 * s * Math.sin(tt * 1.7)).toFixed(1)}px, ${(14 * s * Math.sin(tt * 2.3)).toFixed(1)}px) rotate(${(0.9 * s * Math.sin(tt * 1.1)).toFixed(2)}deg)`
+      : "";
+
+    if (fase === "corrida") {
+      let media = 0;
+      times.forEach((t, i) => {
+        const caiu = agora < t.caiuAte, turbo = agora < t.turboAte;
+        t.impulso *= Math.exp(-dt / 2.2);
+        t.vel = caiu ? 0 : C.velocidadeBase + t.impulso * 0.9;
+        t.pos = Math.min(DIST, t.pos + t.vel * dt);
+        media += t.vel / 2;
+        const c = $(`#c${i}`);
+        c.classList.toggle("turbo", turbo);
+        $(`#raia${i}`).classList.toggle("turbo", turbo);
+        const x = t.pos / DIST * pistaW; c.dataset.x = x;
+        c.style.transform = `translateX(${x}px)`;
+        B.posa(bonecos[i], {
+          vel01: 0.5 + 0.5 * Math.pow(t.vel / VEL_MAX, 0.7),   // sempre correndo de verdade; mais força = passada maior
+          impulso: Math.max(0, Math.min(1, (t.impulsoAte - agora) / 500)),
+          turbo,
+          queda: caiu ? Math.min(1, (agora - t.caiuDesde) / Math.max(1, t.caiuAte - t.caiuDesde)) : null,
+        }, dt, seg);
+        acum[i] += t.vel * dt * (calmo ? 0.1 : 0.35);
+        while (acum[i] >= 1) { acum[i]--; poeira(i, 1); }
+        const f = $(`#f${i}`);
+        f.style.transform = `translateX(${t.pos / DIST * trilhaW}px)`;
+        f.querySelector(".pct").textContent = Math.floor(t.pos / DIST * 100) + "%";
+      });
+      const lider = times[0].pos >= times[1].pos ? 0 : 1;
+      $("#f0").classList.toggle("lider", lider === 0 && times[0].pos > 0);
+      $("#f1").classList.toggle("lider", lider === 1 && times[1].pos > 0);
+      chao -= media * dt * 70; longe -= media * dt * 8;
+      document.querySelectorAll(".raia").forEach(r => (r.style.backgroundPositionX = `${chao}px, 0`));
+      $("#silhueta").style.backgroundPositionX = longe + "px";
+
+      // relógio: conta para trás até o tempo máximo
+      const limite = LIMITE_S * 1000;
+      const resta = Math.max(0, Math.ceil((limite - (agora - inicio)) / 1000));
+      $("#sol").firstChild.textContent = `${String(Math.floor(resta / 60)).padStart(2, "0")}:${String(resta % 60).padStart(2, "0")}`;
+      $("#sol").classList.toggle("acabando", resta <= 10);
+      if (!avisouFinal && resta <= 30 && limite > 40000) { avisouFinal = true; aviso("Últimos 30 segundos!", "#FFD36B"); som("alerta", 0.9); treme(0.3); }
+
+      const venc = times.findIndex(t => t.pos >= DIST);
+      if (venc >= 0) termina(venc, agora);
+      else if (agora - inicio >= limite) termina(times[0].pos >= times[1].pos ? 0 : 1, agora, true);
+    }
+    agito = Math.max(0, agito - dt * 0.35);
+    if (pixel) F.desenha(chao, longe, seg, fase === "fim" ? 1 : agito);
+    if (fase === "fim") {
+      if (fimBoneco) B.posa(fimBoneco, { vel01: 0, vitoria: true }, dt, seg);
+      // na pista: o vencedor comemora, o outro para ofegante
+      times.forEach((t, i) => B.posa(bonecos[i], i === vencedor ? { vel01: 0, vitoria: true } : { vel01: 0.05 }, dt * (i === vencedor ? 1 : 0.4), seg));
+      const falta = Math.ceil((fimEm - agora) / 1000);
+      $("#fim .prox").textContent = `Próxima corrida em ${Math.max(0, falta)} s`;
+      if (falta <= 0) {
+        // perto do jogo do dia, a live vira futebol (só entre uma corrida e outra)
+        if (C.jogoDoDia && C.jogoDoDia.trocaCorrida !== false && jogoNoHorario()) { const q = new URLSearchParams(location.search); q.set("de", "corrida"); location.href = "futebol.html?" + q; return; }
+        novaCorrida();
+      }
+    }
+    requestAnimationFrame(quadro);
+  }
+
+  function termina(i, agora, porTempo = false) {
+    fase = "fim"; vencedor = i; fimEm = agora + C.segundosEntreCorridas * 1000;
+    document.querySelectorAll(".corredor, .raia").forEach(el => el.classList.remove("turbo"));
+    const heroi = [...apoio.values()].filter(a => a.time === i).sort((a, b) => b.pontos - a.pontos)[0];
+    $("#vencedor").innerHTML = "";
+    fimBoneco = B.cria(T[i].tipo, "bonecoFim", false);
+    $("#vencedor").appendChild(fimBoneco.svg);
+    $("#fim h1").textContent = porTempo ? `Tempo! ${T[i].nome} venceu!` : `${T[i].nome} venceu!`;
+    $("#fim h1").style.color = T[i].cor;
+    const p = times[i].presentes;
+    $("#fim .placar-fim").textContent = "";   // sem placar de presentes na tela
+    $("#fim .torcedor").textContent = heroi ? `👑 Maior torcedor: ${heroi.nick}` : "";
+    if (E) E.mostraAcertos($("#fim"), i);
+    $("#fim").classList.add("on");
+    treme(0.5);
+    if (!calmo) for (let k = 0; k < 50; k++) {
+      const c = document.createElement("div"); c.className = "confete";
+      c.style.background = [T[i].cor, "#FFD36B", "#FFF6E0", "#FF8A3D"][k % 4];
+      c.style.left = Math.random() * 1080 + "px";
+      c.style.setProperty("--dx", (Math.random() * 300 - 150) + "px");
+      c.style.setProperty("--rot", (Math.random() * 1440 - 720) + "deg");
+      c.style.animationDuration = 3 + Math.random() * 4 + "s";
+      c.style.animationDelay = Math.random() * 3 + "s";
+      $("#fim").appendChild(c);
+    }
+    som("vitoria", 0.8);
+    fala(`${T[i].nome} venceu a corrida!`);
+    especial(i, true);
+  }
+
+  // ---------- ligação com a live (servidor local) ----------
+  function status(t) { $("#status").textContent = "Ligação com a live: " + t; }
+  if (location.protocol.startsWith("http")) {
+    const es = new EventSource("/eventos");
+    es.onmessage = m => { const e = JSON.parse(m.data); if (e.tipo === "status") return status(e.texto); window.evento(e); };
+    es.onerror = () => status("sem ligação com o servidor (tentando de novo…)");
+  } else status("página aberta direto do arquivo: só o modo de teste funciona");
+
+  // ---------- modo de teste ----------
+  const nomes = ["Ana", "Bia", "Caio", "Duda", "Enzo", "Fê", "Gabi", "Hugo", "Iris", "João", "Lia", "Malu", "Nico", "Otávio", "Pedro", "Rafa", "Sofia", "Theo", "Vini", "Yuri"];
+  const sorteia = a => a[Math.floor(Math.random() * a.length)];
+  const moedasDe = n => LISTA.get(n) || 1;
+  function pessoa() {
+    const nick = sorteia(nomes) + Math.floor(Math.random() * 90 + 10);
+    return { user: "teste_" + nick, nick };
+  }
+  const frases = ["vai papai lula!", "vai bolsomito!", "bora", "kkkk", "corre!!", "2", "força", "👏👏"];
+  const comenta = () => window.evento({ tipo: "chat", ...pessoa(), texto: sorteia(frases) });
+  const mandaPresente = n => window.evento({ tipo: "presente", ...pessoa(), presente: n, moedas: moedasDe(n), qtd: 1 });
+  const nomesPres = Object.keys(C.presentes);
+  if (Q.get("teste") === "1") {
+    $("#painel").classList.add("on");
+    T.forEach((t, i) => {
+      const linha = document.createElement("div");
+      linha.innerHTML = `<b style="color:${t.cor}">${esc(t.nome)}:</b> `;
+      const add = (rot, fn) => { const x = document.createElement("button"); x.textContent = rot; x.onclick = fn; linha.appendChild(x); };
+      if (i === LADO_CURTIDA) add("Curtir x15", () => window.evento({ tipo: "curtida", ...pessoa(), qtd: 15 }));
+      if (i === LADO_COMENTARIO) add("Comentar x3", () => { comenta(); comenta(); comenta(); });
+      nomesPres.filter(n => (C.presentes[n].time ?? 0) === i).forEach(n => add(C.presentes[n].icone, () => mandaPresente(n)));
+      $("#botoes").appendChild(linha);
+    });
+    const extra = document.createElement("div");
+    const addX = (rot, fn) => { const x = document.createElement("button"); x.textContent = rot; x.onclick = fn; extra.appendChild(x); };
+    addX("Seguir", () => window.evento({ tipo: "seguiu", ...pessoa() }));
+    addX("Presente qualquer da lista", () => mandaPresente(sorteia([...LISTA.keys()].filter(n => LISTA.get(n) < 500))));
+    addX("Galaxy (mega)", () => mandaPresente("Galaxy"));
+    T.forEach((t, i) => addX(`Animação ${t.nome}`, () => especial(i, true)));
+    addX("Terminar corrida agora", () => { if (fase === "corrida") termina(times[0].pos >= times[1].pos ? 0 : 1, performance.now()); });
+    $("#botoes").appendChild(extra);
+  }
+  if (Q.get("demo") === "1") {
+    (function demo() {
+      const r = Math.random();
+      if (r < 0.45) window.evento({ tipo: "curtida", ...pessoa(), qtd: 1 + Math.floor(Math.random() * 15) });
+      else if (r < 0.8) comenta();
+      else if (r < 0.85) window.evento({ tipo: "seguiu", ...pessoa() });
+      else mandaPresente(Math.random() < 0.6 ? sorteia(["Rose", "Ice Cream Cone"]) : sorteia(nomesPres));
+      setTimeout(demo, 400 + Math.random() * 1000);
+    })();
+  }
+
+  novaCorrida();
+  pixelaEmojis();
+  requestAnimationFrame(quadro);
+})();
+</script>
+</body>
+</html>

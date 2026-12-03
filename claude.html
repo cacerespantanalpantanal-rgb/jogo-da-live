@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo da Live — Conectar o Claude</title>
+<style>
+  :root { --fundo: #12151f; --cartao: #1c2130; --borda: #2c3348; --texto: #eef1f8; --apagado: #9aa3b8; --verde: #2ecc71; --amarelo: #ffd23f; --laranja: #e8875a; --vermelho: #ff5a5f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; background: radial-gradient(1200px 500px at 50% -120px, #2a2340 0%, var(--fundo) 60%); background-color: var(--fundo); color: var(--texto); min-height: 100vh; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 20px 80px; }
+  a.voltar { color: var(--apagado); text-decoration: none; font-size: 14px; }
+  a.voltar:hover { color: var(--texto); }
+  header { display: flex; align-items: center; gap: 16px; margin: 14px 0 6px; }
+  .logo { width: 54px; height: 54px; border-radius: 14px; background: linear-gradient(135deg, var(--laranja), #c4623a); display: grid; place-items: center; font-size: 28px; flex: none; box-shadow: 0 6px 20px #e8875a44; }
+  h1 { font-size: 27px; margin: 0; }
+  .sub { color: var(--apagado); margin: 2px 0 0; }
+  .barra { margin: 22px 0 8px; height: 10px; border-radius: 99px; background: #262c3d; overflow: hidden; }
+  .barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--laranja), var(--amarelo)); border-radius: 99px; transition: width .5s ease; }
+  .progresso { display: flex; justify-content: space-between; color: var(--apagado); font-size: 14px; margin-bottom: 24px; }
+  .conexao { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 14px; background: var(--cartao); border: 1px solid var(--borda); margin-bottom: 26px; }
+  .luz { width: 14px; height: 14px; border-radius: 50%; background: #565e74; flex: none; }
+  .luz.ok { background: var(--verde); box-shadow: 0 0 0 4px #2ecc7133, 0 0 14px var(--verde); animation: pulsa 2s infinite; }
+  @keyframes pulsa { 50% { box-shadow: 0 0 0 7px #2ecc7111, 0 0 18px var(--verde); } }
+  .parte { font-size: 13px; text-transform: uppercase; letter-spacing: 1.3px; color: var(--laranja); font-weight: 700; margin: 30px 0 10px; }
+  .passo { display: grid; grid-template-columns: 44px 1fr; gap: 14px; background: var(--cartao); border: 1px solid var(--borda); border-radius: 16px; padding: 18px 20px; margin-bottom: 12px; transition: border-color .3s, opacity .3s; }
+  .passo.feito { border-color: #2ecc7155; }
+  .passo.feito .num { background: var(--verde); color: #0d2a19; }
+  .passo.feito .num b { display: none; }
+  .passo.feito .num::after { content: "✓"; font-weight: 800; }
+  .num { width: 40px; height: 40px; border-radius: 50%; background: #2a3146; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+  h3 { margin: 6px 0 4px; font-size: 18px; }
+  p { margin: 6px 0; }
+  .apagado { color: var(--apagado); font-size: 14.5px; }
+  ol.mini { margin: 6px 0; padding-left: 20px; }
+  ol.mini li { margin: 3px 0; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+  button, a.botao { font: inherit; font-weight: 600; font-size: 15px; padding: 10px 15px; border-radius: 10px; border: 0; background: var(--amarelo); color: #1a1a1a; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.sec, a.botao.sec { background: #2a3146; color: var(--texto); }
+  button.feito-btn { background: transparent; color: var(--apagado); border: 1px solid var(--borda); }
+  .passo.feito button.feito-btn { color: var(--verde); border-color: #2ecc7166; }
+  .copia { display: flex; gap: 10px; align-items: stretch; margin-top: 10px; }
+  .copia code { flex: 1; background: #0f121a; border: 1px solid var(--borda); padding: 10px 12px; border-radius: 10px; font: 14px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+  .aviso { display: flex; gap: 12px; background: #2a1f1f; border: 1px solid #5a3333; border-radius: 14px; padding: 14px 18px; margin-top: 26px; }
+  .aviso b { color: #ffb3b5; }
+  .espera { display: inline-flex; align-items: center; gap: 8px; color: var(--apagado); font-size: 14.5px; }
+  .espera .luz { width: 10px; height: 10px; }
+  .pedidos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .pedido { background: #0f121a; border: 1px solid var(--borda); border-radius: 12px; padding: 12px 14px; cursor: pointer; font-size: 15px; transition: border-color .2s; }
+  .pedido:hover { border-color: var(--laranja); }
+  .pedido small { display: block; color: var(--apagado); font-size: 12.5px; margin-top: 2px; }
+  @media (max-width: 560px) { .pedidos { grid-template-columns: 1fr; } .passo { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="voltar" href="/painel.html">← voltar ao painel</a>
+  <header>
+    <div class="logo">✳</div>
+    <div>
+      <h1>Conectar o Claude</h1>
+      <p class="sub">Passo a passo para o Claude cuidar do jogo e do TikTok LIVE Studio para você.</p>
+    </div>
+  </header>
+
+  <div class="barra"><i id="barra"></i></div>
+  <div class="progresso"><span id="contagem">0 de 6 passos</span><span id="dicaProg">Comece pelo passo 1</span></div>
+
+  <div class="conexao">
+    <span class="luz" id="luz"></span>
+    <div><b id="conexaoTitulo">Claude ainda não conectado</b><div class="apagado" id="conexaoTexto">A luz fica verde sozinha quando o Claude se conectar (passo 3).</div></div>
+  </div>
+
+  <div class="parte">Parte 1 · Ligar o Claude ao jogo</div>
+
+  <div class="passo" data-passo="1">
+    <div class="num"><b>1</b></div>
+    <div>
+      <h3>Instale o app do Claude e entre na sua conta</h3>
+      <p class="apagado">Cada sócio usa a própria conta do Claude, com um plano que inclua o Claude Code (por exemplo, Pro ou Max).</p>
+      <div class="acoes">
+        <a class="botao" href="https://claude.ai/download" target="_blank" rel="noopener">Baixar o Claude</a>
+        <button class="feito-btn">Já fiz</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="passo" data-passo="2">
+    <div class="num"><b>2</b></div>
+    <div>
+      <h3>Abra a aba “Code” e escolha a pasta do jogo</h3>
+      <ol class="mini apagado">
+        <li>No app do Claude, clique na aba <b>Code</b>.</li>
+        <li>Comece uma conversa nova e escolha a pasta. Quando pedir o caminho, cole este:</li>
+      </ol>
+      <div class="copia"><code id="pasta">carregando…</code><button class="sec" data-copia="pasta">Copiar</button></div>
+      <p class="apagado">Nessa pasta já tem as instruções do jogo para o Claude. Ele lê sozinho.</p>
+      <div class="acoes"><button class="feito-btn">Já fiz</button></div>
+    </div>
+  </div>
+
+  <div class="passo" data-passo="3" data-auto="1">
+    <div class="num"><b>3</b></div>
+    <div>
+      <h3>Mande a primeira mensagem para o Claude</h3>
+      <p class="apagado">Copie, cole na conversa e envie. Se o Claude pedir permissão para rodar um comando, confira que é o “curl” do jogo e permita.</p>
+      <div class="copia"><code id="msg1">Oi Claude! Esta pasta é o Jogo da Live. Leia o CLAUDE.md e confirme a conexão com o painel do jogo.</code><button class="sec" data-copia="msg1">Copiar</button></div>
+      <div class="acoes"><span class="espera" id="espera3"><span class="luz"></span> esperando o Claude se conectar…</span></div>
+    </div>
+  </div>
+
+  <div class="parte">Parte 2 · Ligar o Claude ao TikTok LIVE Studio</div>
+
+  <div class="passo" data-passo="4">
+    <div class="num"><b>4</b></div>
+    <div>
+      <h3>Instale o TikTok LIVE Studio e entre na sua conta</h3>
+      <p class="apagado">Baixe o programa no site oficial do TikTok. <b>Você mesmo digita o login e a senha</b>: o Claude nunca digita senha.</p>
+      <div class="acoes">
+        <a class="botao sec" href="https://www.google.com/search?q=TikTok+LIVE+Studio+download+site%3Atiktok.com" target="_blank" rel="noopener">Procurar o download oficial</a>
+        <button class="feito-btn">Já fiz</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="passo" data-passo="5">
+    <div class="num"><b>5</b></div>
+    <div>
+      <h3>Deixe o Claude controlar o LIVE Studio</h3>
+      <p class="apagado">Com o LIVE Studio aberto, mande esta mensagem para o Claude:</p>
+      <div class="copia"><code id="msg2">Claude, peça acesso para controlar o TikTok LIVE Studio.</code><button class="sec" data-copia="msg2">Copiar</button></div>
+      <ol class="mini apagado">
+        <li>Vai aparecer uma janela de permissão no app do Claude.</li>
+        <li>Confira que o programa listado é o <b>TikTok LIVE Studio</b> e clique em <b>Permitir</b>.</li>
+        <li>Se o Claude disser que o controle do computador está desligado, ligue nas configurações do app do Claude (procure por “uso do computador” ou “computer use”) e tente de novo.</li>
+      </ol>
+      <div class="acoes"><button class="feito-btn">Já fiz</button></div>
+    </div>
+  </div>
+
+  <div class="passo" data-passo="6">
+    <div class="num"><b>6</b></div>
+    <div>
+      <h3>Peça para o Claude colocar o jogo na live</h3>
+      <div class="copia"><code id="msg3">Claude, coloque o futebol no TikTok LIVE Studio como fonte Link (1080 × 1920) e me mostre a prévia.</code><button class="sec" data-copia="msg3">Copiar</button></div>
+      <p class="apagado">Prefere fazer você? No LIVE Studio: <b>Adicionar fonte → Link</b> → cole <code id="linkFut" style="background:none;border:0;padding:0">http://localtest.me:8787/futebol.html</code> → tamanho 1080 × 1920.</p>
+      <div class="acoes"><button class="feito-btn">Já fiz</button></div>
+    </div>
+  </div>
+
+  <div class="parte">Opcional · Acompanhar pelo celular</div>
+  <div class="passo" data-extra="1">
+    <div class="num"><b>📱</b></div>
+    <div>
+      <h3>Falar com o Claude pelo celular (Remote Control)</h3>
+      <p class="apagado">No app do Claude no computador, ligue o <b>Remote Control</b> da conversa do jogo. Depois abra o app do Claude no celular, com a mesma conta, e entre nessa conversa. Deixe o computador ligado e sem suspender.</p>
+    </div>
+  </div>
+
+  <div class="parte">Pronto! O que pedir ao Claude</div>
+  <p class="apagado">Clique num pedido para copiar e cole na conversa com o Claude.</p>
+  <div class="pedidos">
+    <div class="pedido">Começa a live no futebol com o título “Futebol: escolha seu time ⚽”.<small>inicia a live no LIVE Studio</small></div>
+    <div class="pedido">Me avisa quando chegar presente e se a live cair.<small>acompanha a live para você</small></div>
+    <div class="pedido">Troca o jogo para a corrida no fim desta partida.<small>muda o link da fonte na hora certa</small></div>
+    <div class="pedido">Encerra a live.<small>encerra pelo LIVE Studio</small></div>
+  </div>
+
+  <div class="aviso">
+    <div style="font-size:22px">🔒</div>
+    <div>
+      <b>Seguro por padrão.</b>
+      <p class="apagado" style="margin:4px 0 0">O Claude só controla os programas que você liberar e nunca digita senha nem dados de pagamento. Iniciar ou encerrar a live, trocar o título e mexer no microfone: só quando você pedir. Live sem ninguém por muito tempo corre risco de restrição do TikTok, então apareça ou fale de vez em quando.</p>
+    </div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const CHAVE = "jogoDaLive.passosClaude";
+const feitos = new Set(JSON.parse(localStorage.getItem(CHAVE) || "[]"));
+const passos = [...document.querySelectorAll(".passo[data-passo]")];
+const porta = location.port || 8787;
+$("linkFut").textContent = `http://localtest.me:${porta}/futebol.html`;
+
+function desenha() {
+  passos.forEach(p => p.classList.toggle("feito", feitos.has(p.dataset.passo)));
+  passos.forEach(p => { const b = p.querySelector(".feito-btn"); if (b) b.textContent = feitos.has(p.dataset.passo) ? "✓ Feito" : "Já fiz"; });
+  const n = feitos.size;
+  $("barra").style.width = (n / passos.length * 100) + "%";
+  $("contagem").textContent = `${n} de ${passos.length} passos`;
+  const prox = passos.find(p => !feitos.has(p.dataset.passo));
+  $("dicaProg").textContent = prox ? `Próximo: passo ${prox.dataset.passo}` : "Tudo pronto! 🎉";
+  localStorage.setItem(CHAVE, JSON.stringify([...feitos]));
+}
+passos.forEach(p => {
+  const b = p.querySelector(".feito-btn");
+  if (b) b.onclick = () => { feitos.has(p.dataset.passo) ? feitos.delete(p.dataset.passo) : feitos.add(p.dataset.passo); desenha(); };
+});
+
+async function copia(texto, botao) {
+  try { await navigator.clipboard.writeText(texto); } catch {
+    const t = document.createElement("textarea"); t.value = texto; document.body.append(t); t.select(); document.execCommand("copy"); t.remove();
+  }
+  if (botao) { const o = botao.textContent; botao.textContent = "Copiado!"; setTimeout(() => botao.textContent = o, 1500); }
+}
+document.querySelectorAll("[data-copia]").forEach(b => b.onclick = () => copia($(b.dataset.copia).textContent, b));
+document.querySelectorAll(".pedido").forEach(d => d.onclick = () => {
+  copia(d.firstChild.textContent.trim());
+  const s = d.querySelector("small"), o = s.textContent; s.textContent = "Copiado! Cole na conversa com o Claude."; setTimeout(() => s.textContent = o, 1800);
+});
+
+function conexao(c) {
+  const ok = c && c.haSeg < 6 * 3600;
+  $("luz").className = "luz" + (ok ? " ok" : "");
+  $("espera3").querySelector(".luz").className = "luz" + (ok ? " ok" : "");
+  if (ok) {
+    $("conexaoTitulo").textContent = "Claude conectado ao jogo";
+    const min = Math.round(c.haSeg / 60);
+    $("conexaoTexto").textContent = min < 1 ? "Falou com o jogo agora mesmo." : `Última conversa com o jogo há ${min} min.`;
+    $("espera3").lastChild.textContent = " conectado!";
+    if (!feitos.has("3")) { feitos.add("3"); desenha(); }
+  }
+}
+async function estado() {
+  try {
+    const e = await (await fetch("/api/estado")).json();
+    $("pasta").textContent = e.pasta;
+    conexao(e.claude);
+  } catch {}
+}
+new EventSource("/eventos").onmessage = ev => { const d = JSON.parse(ev.data); if (d.tipo === "claude") estado(); };
+estado(); setInterval(estado, 15000);
+desenha();
+</script>
+</body>
+</html>
