@@ -54,9 +54,14 @@ window.CONFIG = {
   tempoMaximo: 210,        // segundos (3min30): se ninguém chegar, ganha quem estiver na frente
 
   curtidaForca: 0.06,      // quanto cada curtida empurra
-  legendaPresentes: { mostra: 300, esconde: 300 },   // lista do que cada presente faz: 5 min na tela, 5 min fora
+  legendaPresentes: { mostra: 0, esconde: 300 },   // lista do que cada presente faz (com preço). 0 = nunca mostra: o TikTok puniu a live por isso (03/12/2026)
   comentarioIntervaloSeg: 3, // cada pessoa empurra no máximo 1 comentário a cada 3 s (quem repete sem parar não domina)
-  comentarioForca: 1.8,   // quanto cada comentário empurra (vale ~30 curtidas: na live real chegam ~30 curtidas por comentário)
+  comentarioForca: 3,      // quanto cada comentário empurra (vale ~50 curtidas)
+  comentarioNomeBonus: 1.5, // comentar o nome do personagem ("lula", "bolsonaro", "13", "22") vale 1,5x um comentário qualquer
+  // A diferença de apoio é o que abre distância; apoio dos dois lados ao mesmo tempo quase não acelera a corrida.
+  ganhoDiferenca: 0.9, ganhoComum: 0.2,
+  // Live animada = corrida mais longa: segundos a mais por interação, até "maximo" (a chegada se afasta junto).
+  tempoExtra: { comentario: 1, curtida: 0.03, seguir: 5, presente: 3, porMoeda: 0.5, maximo: 240, avisoCada: 30 },
   seguirForca: 1.5,        // seguir a live empurra quem está atrás
 
   // Meta coletiva: quando a soma de moedas da corrida chega aqui,

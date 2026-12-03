@@ -220,9 +220,9 @@
   body.pixel .chegada { background: repeating-conic-gradient(var(--tinta) 0 25%, var(--papel) 0 50%) 0 0 / 24px 24px; width: 36px; top: 6px; bottom: 6px; }
   /* letras: "Arcade" (Press Start 2P) nos títulos, "Jersey" (Jersey 10) no resto */
   body.pixel #stage, body.pixel .display, body.pixel .deg .pts, body.pixel .ficha .pct, body.pixel #sol small {
-    font-family: "Jersey", monospace; font-weight: 400; letter-spacing: 1px; }
+    font-family: "Jersey", monospace; font-weight: 400; letter-spacing: 3px; word-spacing: 8px; }
   body.pixel #titulo, body.pixel #aviso, body.pixel #fim h1, body.pixel #sol, body.pixel #chamada, body.pixel .deg .bloco {
-    font-family: "Arcade", monospace; font-weight: 400; letter-spacing: 0; }
+    font-family: "Arcade", monospace; font-weight: 400; letter-spacing: 3px; word-spacing: 6px; }
   body.pixel .ev { font-size: 40px; padding-top: 6px; padding-bottom: 6px; }
   body.pixel .etq { font-size: 38px; padding: 0 16px; }
   body.pixel .pr .ef { font-size: 32px; line-height: 1; }
@@ -454,10 +454,13 @@
   // aparece X segundos, some Y segundos, e repete (?legenda=10 encurta pra testar)
   const LEG = C.legendaPresentes || { mostra: 300, esconde: 300 };
   const legTeste = Number(Q.get("legenda")) || 0;
-  let legOn = true;
+  // mostra: 0 = lista nunca aparece (o TikTok puniu a live por pedir presente com preço na tela)
+  let legOn = LEG.mostra > 0;
   (function cicloLegenda() {
     $("#presentes").classList.toggle("fora", !legOn);
+    $("#presentes").style.display = LEG.mostra > 0 ? "" : "none";
     document.body.classList.toggle("legenda", legOn);
+    if (!(LEG.mostra > 0)) return;
     setTimeout(() => { legOn = !legOn; cicloLegenda(); }, (legTeste || (legOn ? LEG.mostra : LEG.esconde)) * 1000);
   })();
 
@@ -482,6 +485,25 @@
   ];
   const MUSICAS = [{ bpm: 132, tr: 0, desl: 0 }, { bpm: 144, tr: 2, desl: 4 }, { bpm: 124, tr: -3, desl: 2 }, { bpm: 138, tr: 5, desl: 6 }, { bpm: 150, tr: -5, desl: 1 }];
   let DIST = C.distancia, LIMITE_S = C.tempoMaximo || 210, MOD = MODOS[0], CEN = null, proxClima = 0;
+  // live animada = corrida mais longa: cada interação dá alguns segundos a mais (até um limite),
+  // e a chegada se afasta na mesma proporção, para a corrida não acabar antes do relógio
+  let DIST_BASE = DIST, LIMITE_BASE = LIMITE_S, tempoExtra = 0, extraAvisado = 0;
+  const TX = C.tempoExtra || {};
+  function maisTempo(seg) {
+    if (fase !== "corrida" || !(seg > 0)) return;
+    const max = TX.maximo ?? 240;
+    if (tempoExtra >= max) return;
+    tempoExtra = Math.min(max, tempoExtra + seg);
+    LIMITE_S = LIMITE_BASE + tempoExtra;
+    DIST = DIST_BASE * (LIMITE_S / LIMITE_BASE);
+    const passo = TX.avisoCada ?? 30;
+    if (tempoExtra - extraAvisado >= passo) {
+      extraAvisado += passo * Math.floor((tempoExtra - extraAvisado) / passo);
+      feed(`⏱️ Live animada: <b>+${Math.round(extraAvisado)} s</b> de corrida!`, "#FFD36B");
+      if (tempoExtra < max) aviso(`+${passo} s de corrida!`, "#FFD36B"); else aviso("Corrida no tempo máximo!", "#FFD36B");
+      som("alerta", 0.5);
+    }
+  }
   let musBPM = 132, musTr = 0, musDesl = 0;
   const ultimos = { cen: [], mod: [], mus: -1 };
   function sorteiaNovo(lista, recentes, quantos, peso = () => 1) {
@@ -496,8 +518,9 @@
   const escolheModo = Q.get("modo");         // ?modo=vento força um modo (pra testar)
   function sorteiaRodada() {
     MOD = MODOS.find(m => m.id === escolheModo) || sorteiaNovo(MODOS, ultimos.mod, 2, m => m.peso);
-    DIST = C.distancia * (MOD.dist || 1);
-    LIMITE_S = Math.round((C.tempoMaximo || 210) * (MOD.tempo || 1));
+    DIST = DIST_BASE = C.distancia * (MOD.dist || 1);
+    LIMITE_S = LIMITE_BASE = Math.round((C.tempoMaximo || 210) * (MOD.tempo || 1));
+    tempoExtra = 0; extraAvisado = 0;
     if (pixel) CEN = F.cenario(F.CENARIOS[escolheCenario] ? escolheCenario : sorteiaNovo(CENS, ultimos.cen, 3));
     let m; do { m = Math.floor(Math.random() * MUSICAS.length); } while (m === ultimos.mus && MUSICAS.length > 1);
     ultimos.mus = m; ({ bpm: musBPM, tr: musTr, desl: musDesl } = MUSICAS[m]);
@@ -754,10 +777,11 @@
 
   // comentário com o nome de um personagem empurra esse personagem (13 e 22 são os números de urna)
   const PALAVRAS = T.map(t => ({ lula: ["lula", "papai", "13", "pt"], bolsonaro: ["bolso", "mito", "bozo", "jair", "22"] }[t.tipo]
-    || String(t.nome).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().split(/s+/).filter(w => w.length >= 3)));
+    || String(t.nome).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().split(/\s+/).filter(w => w.length >= 3)));
   function ladoDoTexto(texto) {
     const t = " " + String(texto || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() + " ";
-    const tem = PALAVRAS.map(ws => ws.some(w => /^d+$|^pt$/.test(w) ? new RegExp("(^|\D)" + w + "(\D|$)").test(t) && (w !== "pt" || / pt /.test(t)) : t.includes(w)));
+    // números (13, 22) só valem sozinhos, não dentro de outro número; "pt" só como palavra solta
+    const tem = PALAVRAS.map(ws => ws.some(w => /^\d+$/.test(w) ? new RegExp("(^|\\D)" + w + "(\\D|$)").test(t) : w === "pt" ? /[^a-z]pt[^a-z]/.test(t) : t.includes(w)));
     return tem[0] !== tem[1] ? (tem[0] ? 0 : 1) : null;
   }
   // lado que cada pessoa escolheu ao comentar o nome (vale a live inteira)
@@ -766,23 +790,30 @@
   const ladoDaCurtida = user => escolha.get(user) ?? atras();   // quem não escolheu ajuda quem está perdendo
   const eventos = {
     chat({ user, nick, texto }) {
-      if (fase !== "corrida" || !String(texto || "").trim()) return;
+      if (!String(texto || "").trim()) return;
       const nomeado = ladoDoTexto(texto), i = nomeado ?? LADO_COMENTARIO;
+      // a escolha do lado vale mesmo fora da corrida (abertura, tela de vencedor), para o presente ir pro lado certo
       if (nomeado !== null) escolha.set(user, nomeado);
+      if (fase !== "corrida") return;
       // limite anti-repetição: cada pessoa empurra no máximo 1 comentário a cada N segundos
       const agoraC = performance.now(), ult = ultimoComentario.get(user) || -1e9;
       if (agoraC - ult < (C.comentarioIntervaloSeg ?? 3) * 1000) return;
       ultimoComentario.set(user, agoraC);
-      empurra(i, (C.comentarioForca ?? 0.6) * (MOD.com || 1)); esforco(i, 200);
+      // comentar o nome do personagem vale mais que um comentário qualquer
+      const bonus = nomeado !== null ? (C.comentarioNomeBonus ?? 1.5) : 1;
+      empurra(i, (C.comentarioForca ?? 0.6) * bonus * (MOD.com || 1)); esforco(i, nomeado !== null ? 350 : 200);
       pontua(user, nick, i, 1);
+      maisTempo(TX.comentario ?? 1);
       const agora = performance.now();
-      if (agora - (ultimoBalao[i] || 0) > 350) { ultimoBalao[i] = agora; flutua(i, "💬", T[i].cor); }
+      // o nome de quem comentou aparece em cima do personagem: a pessoa vê que contou
+      if (agora - (ultimoBalao[i] || 0) > 350) { ultimoBalao[i] = agora; flutua(i, nomeado !== null ? `💬 ${String(nick || "").slice(0, 14)}` : "💬", T[i].cor); }
       pulsaPresente("__comentario"); som("comentario", 0.5, 140);
     },
     curtida({ user, nick, qtd }) {
       if (fase !== "corrida") return;
       const i = ladoDaCurtida(user), n = Math.max(1, qtd | 0);
       empurra(i, n * C.curtidaForca * (MOD.curt || 1));
+      maisTempo(n * (TX.curtida ?? 0.03));
       if (n >= 10 || Math.random() < 0.3) { flutua(i, `❤️+${n}`, "#FF8FAB"); esforco(i, 250); }
       pulsaPresente("__curtida"); treme(0.05); som("curtida", 0.5, 140);
       pontua(user, nick, i, Math.ceil(n / 10));
@@ -790,7 +821,7 @@
     seguiu({ user, nick }) {
       if (fase !== "corrida") return;
       const i = timeDe(user);
-      empurra(i, C.seguirForca); esforco(i, 400);
+      empurra(i, C.seguirForca); esforco(i, 400); maisTempo(TX.seguir ?? 5);
       feed(`<b>${esc(nick)}</b> seguiu e ajudou ${tag(i)}`, T[i].cor);
       flutua(i, "⭐ Seguiu!", "#FFD36B"); poeira(i, 5); som("presente", 0.8);
     },
@@ -803,6 +834,7 @@
       const agora = performance.now();
       times[i].moedas += valor; times[i].presentes += n;
       pontua(user, nick, i, valor);
+      maisTempo((TX.presente ?? 3) + valor * (TX.porMoeda ?? 0.5));
       pulsaPresente(presente);
       const x = n > 1 ? ` x${n}` : "";
 
@@ -1097,10 +1129,13 @@
 
     if (fase === "corrida") {
       let media = 0;
+      // apoio dos dois lados ao mesmo tempo quase não acelera a corrida (ela não acaba rápido);
+      // o que conta é a DIFERENÇA de apoio: quem recebe mais vai abrindo distância do outro
+      times.forEach(t => { t.impulso *= Math.exp(-dt / 2.2); });
+      const comum = Math.min(times[0].impulso, times[1].impulso);
       times.forEach((t, i) => {
         const caiu = agora < t.caiuAte, turbo = agora < t.turboAte;
-        t.impulso *= Math.exp(-dt / 2.2);
-        t.vel = caiu ? 0 : C.velocidadeBase + t.impulso * 0.9;
+        t.vel = caiu ? 0 : C.velocidadeBase + (t.impulso - comum) * (C.ganhoDiferenca ?? 0.9) + comum * (C.ganhoComum ?? 0.2);
         t.pos = Math.min(DIST, t.pos + t.vel * dt);
         media += t.vel / 2;
         const c = $(`#c${i}`);
