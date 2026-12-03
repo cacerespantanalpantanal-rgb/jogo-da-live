@@ -20,7 +20,32 @@ function salvaConfig(c) { fs.writeFileSync(ARQ_CONFIG, JSON.stringify(c, null, 2
 const limpa = u => String(u || "").replace(/^@/, "").trim().replace(/[^\w.]/g, "");
 
 let usuario = limpa(process.argv[2] || leConfig().usuario);
+// jogo que o link único /live mostra no LIVE Studio ("corrida" ou "futebol"); o sócio escolhe no painel
+let jogo = leConfig().jogo === "futebol" ? "futebol" : "corrida";
+const linkDoJogo = () => jogo === "futebol" ? "/futebol.html?live=1" : "/?jogo=0&live=1";
 let claudeVisto = 0, claudeNota = "";
+
+// ---------- desenhos oficiais dos presentes (o TikTok manda a lista quando a live conecta) ----------
+const ARQ_IMG = path.join(__dirname, "imagens-presentes.json");
+let imagens = (() => { try { return JSON.parse(fs.readFileSync(ARQ_IMG, "utf8")); } catch { return {}; } })();
+function guardaImagens(resposta) {
+  const novas = {};
+  const anda = (o, prof = 0) => {
+    if (!o || typeof o !== "object" || prof > 8) return;
+    if (Array.isArray(o)) return o.forEach(x => anda(x, prof + 1));
+    const img = o.image || o.icon || {};
+    const url = (img.url_list || img.urlList || [])[0];
+    if (typeof o.name === "string" && typeof url === "string" && url.startsWith("https://")) novas[o.name] = url;
+    for (const v of Object.values(o)) if (v && typeof v === "object") anda(v, prof + 1);
+  };
+  anda(resposta);
+  const n = Object.keys(novas).length;
+  if (!n) return 0;
+  imagens = { ...imagens, ...novas };
+  try { fs.writeFileSync(ARQ_IMG, JSON.stringify(imagens)); } catch {}
+  envia({ tipo: "imagens", mapa: novas });
+  return n;
+}
 
 // ---------- envia eventos para as páginas abertas ----------
 const clientes = new Set();
@@ -42,9 +67,10 @@ function corpo(req) {
 async function api(req, res, rota) {
   if (!local(req)) return json(res, 403, { erro: "só nesta máquina" });
   if (rota === "estado") return json(res, 200, {
-    usuario, status: ultimoStatus, versao: atualiza.versaoLocal(), porta: PORTA, pasta: __dirname,
+    usuario, jogo, status: ultimoStatus, versao: atualiza.versaoLocal(), porta: PORTA, pasta: __dirname,
     claude: claudeVisto ? { haSeg: Math.round((Date.now() - claudeVisto) / 1000), nota: claudeNota } : null,
   });
+  if (rota === "imagens") return json(res, 200, imagens);
   if (req.method !== "POST") return json(res, 405, { erro: "use POST" });
   const dados = await corpo(req);
   if (rota === "claude") { // o Claude avisa que está conectado (ver CLAUDE.md)
@@ -58,6 +84,14 @@ async function api(req, res, rota) {
     salvaConfig({ ...leConfig(), usuario });
     reconecta();
     return json(res, 200, { usuario, status: ultimoStatus });
+  }
+  if (rota === "jogo") { // escolhe o jogo da live; a página aberta no LIVE Studio troca sozinha
+    if (dados.jogo === "corrida" || dados.jogo === "futebol") {
+      jogo = dados.jogo;
+      salvaConfig({ ...leConfig(), jogo });
+      envia({ tipo: "jogo", jogo, link: linkDoJogo() });
+    }
+    return json(res, 200, { jogo });
   }
   if (rota === "verificar") {
     try { return json(res, 200, await atualiza.verifica()); }
@@ -86,6 +120,7 @@ http.createServer((req, res) => {
     req.on("close", () => clientes.delete(res));
     return;
   }
+  if (url.pathname === "/live") { res.writeHead(302, { Location: linkDoJogo(), "Cache-Control": "no-cache" }); return res.end(); }
   if (url.pathname.startsWith("/api/")) return void api(req, res, url.pathname.slice(5));
   const nome = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.slice(1));
   const arq = path.join(__dirname, nome);
@@ -131,7 +166,12 @@ function liga() {
   status(`conectando em @${usuario}…`);
 
   c.connect()
-    .then(() => minha === geracao && status(`conectado na live de @${usuario}`))
+    .then(() => {
+      if (minha !== geracao) return;
+      status(`conectado na live de @${usuario}`);
+      // pega os desenhos oficiais de todos os presentes desta live (o jogo troca os emojis por eles)
+      c.fetchAvailableGifts().then(r => { const n = guardaImagens(r); if (n) console.log(`[live] ${n} desenhos de presentes recebidos`); }).catch(() => {});
+    })
     .catch(err => {
       if (minha !== geracao) return;
       status(`não conectou (${err && err.message ? err.message.split("\n")[0] : err}). Nova tentativa em 30 s. A live precisa estar aberta.`);
@@ -156,6 +196,9 @@ function liga() {
       presente: g.name || det.giftName || ext.name || `Presente ${d.giftId}`,
       moedas: g.diamondCount || det.diamondCount || ext.diamond_count || 1,
       qtd: d.repeatCount || 1,
+      // imagem oficial do presente (o jogo troca o emoji da coluna por ela)
+      imagem: (det.giftImage && det.giftImage.giftPictureUrl) || (g.image && (g.image.urlList || g.image.url_list || [])[0])
+        || (ext.image && (ext.image.url_list || [])[0]) || "",
     });
   }));
   c.on(ControlEvent.DISCONNECTED, so(() => {

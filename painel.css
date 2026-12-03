@@ -128,3 +128,8 @@ input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--led); }
   .marca b { font-size: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { .led.pisca { animation: none; } .toast { transition: none; } }
+
+/* jogo escolhido para a live */
+.cartucho.ativo { box-shadow: 0 0 0 4px var(--grama), 0 0 24px #4be08a55; }
+.link-live { margin-bottom: 22px; }
+.link-live .link { margin-top: 8px; font-size: 15px; color: var(--texto); background: #0b1033; padding: 8px 10px; overflow-wrap: anywhere; box-shadow: inset 0 0 0 2px #2a3577; }

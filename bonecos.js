@@ -20,6 +20,25 @@
       gravata: "#D62828", gravataLonga: true, gordo: true,
       broche: `<path transform="translate(10,-80)" d="M0 -5 L1.5 -1.5 L5 -1.5 L2.2 1 L3.2 4.6 L0 2.5 L-3.2 4.6 L-2.2 1 L-5 -1.5 L-1.5 -1.5Z" fill="#E8242B"/>`,
     },
+    // Vovô Foguete: careca com tufos brancos, bigodão, óculos redondos, faixa na testa, agasalho vermelho
+    vovo: {
+      pele: "#EDBB94", peleEsc: "#CF9A72", paleto: "#D9302F", calca: "#B8242A",
+      agasalho: true, listra: "#FFFFFF", tenis: "#F4F4F4", gordo: false,
+    },
+    // Garoto Turbo: jovem de cabelo espetado, sorrisão, sardas, agasalho verde
+    garoto: {
+      pele: "#C98D62", peleEsc: "#A9714A", paleto: "#1E9E45", calca: "#167A35",
+      agasalho: true, listra: "#FFFFFF", tenis: "#F4F4F4", gordo: false,
+    },
+    // PT x PL: rosto do Lula / Bolsonaro, de camiseta do partido (vermelha 13 / branca 22), jeans e tênis.
+    pt: {
+      rosto: "lula", pele: "#D9A07A", peleEsc: "#B9805C", paleto: "#D9232B", calca: "#2B4A7A",
+      camiseta: true, estampa: "#FFFFFF", gola: "#A8161D", num: "13", tenis: "#F4F4F4", gordo: false,
+    },
+    pl: {
+      rosto: "bolsonaro", pele: "#F1C7A2", peleEsc: "#D9A882", paleto: "#F7F7F4", calca: "#2B4A7A",
+      camiseta: true, estampa: "#0B7A3B", estampa2: "#F6C800", gola: "#1E5FB4", num: "22", tenis: "#F4F4F4", gordo: false,
+    },
     // cabelo escuro de lado, sem barba, terno azul-marinho, camisa branca, gravata verde
     bolsonaro: {
       pele: "#F1C7A2", peleEsc: "#D9A882", paleto: "#1E2B4A", calca: "#18223B",
@@ -63,6 +82,7 @@
   function cabeca(tipo) {
     const c = TIPOS[tipo];
     if (c.jogador) return cabecaJog(c);
+    if (c.rosto) return cabeca(c.rosto);
     if (tipo === "topetao") return `
       <ellipse cx="14" cy="22" rx="22" ry="14" fill="${c.pele}"/>
       <circle r="34" fill="${c.pele}"/>
@@ -76,6 +96,40 @@
               fill="#F4D35E" stroke="#D9A93B" stroke-width="3" stroke-linejoin="round"/>
         <path d="M-20 -30 Q8 -40 40 -26" stroke="#FBE7A1" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
       </g>`;
+    if (tipo === "vovo") return `
+      <ellipse cx="4" cy="4" rx="33" ry="33" fill="${c.pele}"/>
+      <ellipse cx="4" cy="-21" rx="15" ry="6" fill="#fff" opacity=".35"/>
+      <g class="cabelo">
+        <path d="M-31 18 Q-38 -4 -27 -18 Q-20 -24 -12 -22 Q-20 -12 -20 2 Q-20 10 -16 18 Z" fill="#F2F2EC" stroke="#C9C9C2" stroke-width="2"/>
+        <path d="M-33 -4 Q4 -22 38 -9 L37 -1 Q4 -13 -32 4 Z" fill="#D9302F"/>
+        <path d="M-32 -1 Q4 -17 37 -5" stroke="#fff" stroke-width="2.5" fill="none"/>
+      </g>
+      <ellipse cx="-8" cy="7" rx="7" ry="9.5" fill="${c.peleEsc}"/>
+      <ellipse cx="-8" cy="7" rx="3.5" ry="5.5" fill="#B57F58"/>
+      <ellipse cx="14" cy="14" rx="6" ry="4" fill="#E8826A" opacity=".55"/>
+      <path d="M15 -14 q10 -6 21 -1" stroke="#F2F2EC" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="25" cy="1" r="8.5" fill="#fff" fill-opacity=".25" stroke="#2A1A10" stroke-width="3"/>
+      <path d="M16 0 L-2 -2" stroke="#2A1A10" stroke-width="2.5"/>
+      <circle cx="27" cy="1" r="2.8" fill="#2A1A10"/>
+      <path d="M33 -1 Q47 6 42 15 Q38 18 33 13" fill="${c.pele}" stroke="${c.peleEsc}" stroke-width="2.5"/>
+      <path d="M14 20 Q22 11 33 15 Q44 10 50 20 Q44 29 34 22 Q24 29 14 20 Z" fill="#F7F7F2" stroke="#C8C8C1" stroke-width="2"/>
+      <path d="M27 29 q6 5 13 0" stroke="#7A3B2E" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    if (tipo === "garoto") return `
+      <ellipse cx="3" cy="3" rx="30" ry="32" fill="${c.pele}"/>
+      <path d="M8 18 Q14 33 29 30 Q37 26 35 14 Z" fill="${c.pele}"/>
+      <ellipse cx="-8" cy="5" rx="7" ry="9.5" fill="${c.peleEsc}"/>
+      <ellipse cx="-8" cy="5" rx="3.5" ry="5.5" fill="#8E5C38"/>
+      <g class="cabelo">
+        <path d="M-30 12 L-37 -12 L-25 -10 L-30 -32 L-13 -23 L-10 -44 L2 -29 L12 -46 L18 -28 L34 -40 L31 -20 L44 -18 L33 -9 Q20 -19 4 -17 Q-13 -14 -19 0 Q-21 6 -21 12 Z"
+              fill="#3B2416" stroke="#24150C" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M-6 -34 L0 -24 M12 -38 L14 -26 M26 -32 L24 -22" stroke="#7A5236" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <path d="M14 -9 q8 -5 17 -1" stroke="#3B2416" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="22" cy="1" rx="5.5" ry="6.2" fill="#fff"/>
+      <circle cx="24" cy="1.5" r="3.2" fill="#2A1A10"/><circle cx="25" cy="0.2" r="1.1" fill="#fff"/>
+      <path d="M31 -3 Q40 6 35 12 Q32 14 29 11" fill="${c.pele}" stroke="${c.peleEsc}" stroke-width="2.5"/>
+      <path d="M17 18 Q28 30 39 17 Z" fill="#fff" stroke="#6E2E22" stroke-width="2.5" stroke-linejoin="round"/>
+      <g fill="#8E5C38" opacity=".8"><circle cx="11" cy="10" r="1.4"/><circle cx="15" cy="13" r="1.4"/><circle cx="9" cy="14" r="1.2"/></g>`;
     // Lula: careca em cima, cabelo branco só dos lados e atrás, barba branca cheia,
     // bigodão, sobrancelha grossa grisalha, nariz grande e bochecha corada.
     if (tipo === "lula") return `
@@ -148,11 +202,24 @@
         ${c.luva ? `<rect x="-12" y="38" width="26" height="5" fill="#fff" opacity=".5"/>` : ""}
       </g></g>
     </g></g>`;
-  const braco = c => c.jogador ? bracoJog(c) : `
+  // camiseta: manga curta da cor da camisa, resto do braço de pele
+  const bracoCamiseta = c => `
+    <g transform="translate(4,-86)"><g class="sup">
+      <rect x="-10" y="-4" width="20" height="52" rx="10" fill="${c.pele}"/>
+      <path d="M-13 -8 Q-13 -14 0 -14 Q13 -14 13 -8 L13 20 Q13 24 9 24 L-9 24 Q-13 24 -13 20 Z" fill="${c.paleto}"/>
+      <rect x="-13" y="18" width="26" height="5" fill="${c.gola}"/>
+      <g transform="translate(0,46)"><g class="ant">
+        <rect x="-9" y="-4" width="18" height="44" rx="9" fill="${c.pele}"/>
+        <circle cx="1" cy="47" r="10.5" fill="${c.pele}"/>
+      </g></g>
+    </g></g>`;
+  const braco = c => c.jogador ? bracoJog(c) : c.camiseta ? bracoCamiseta(c) : `
     <g transform="translate(4,-86)"><g class="sup">
       <rect x="-11" y="-6" width="22" height="54" rx="11" fill="${c.paleto}"/>
+      ${c.listra ? `<rect x="5" y="-2" width="4" height="48" fill="${c.listra}"/>` : ""}
       <g transform="translate(0,46)"><g class="ant">
         <rect x="-10" y="-4" width="20" height="44" rx="10" fill="${c.jogador ? c.pele : c.paleto}"/>
+        ${c.listra ? `<rect x="4" y="-2" width="4" height="36" fill="${c.listra}"/>` : ""}
         ${c.jogador ? "" : `<rect x="-10" y="34" width="20" height="8" rx="3" fill="#fff"/>`}
         <circle cx="0" cy="50" r="11" fill="${c.pele}"/>
       </g></g>
@@ -176,10 +243,13 @@
     <g class="sup">
       <rect x="-13" y="-4" width="26" height="66" rx="12" fill="${c.jogador ? c.pele : c.calca}"/>
       ${c.jogador ? `<rect x="-14" y="-6" width="28" height="34" rx="8" fill="${c.calca}"/>` : ""}
+      ${c.listra ? `<rect x="6" y="-2" width="4" height="62" fill="${c.listra}"/>` : ""}
       <g transform="translate(0,60)"><g class="ant">
         <rect x="-11" y="-4" width="22" height="60" rx="10" fill="${c.jogador ? c.meia || "#fff" : c.calca}"/>
         ${c.jogador ? `<rect x="-11" y="-4" width="22" height="16" rx="8" fill="${c.pele}"/>` : ""}
-        <path d="M-12 52 h30 q14 0 14 10 q0 8 -10 8 h-34 z" fill="${c.jogador ? c.chuteira || "#15151A" : "#15151A"}"/>
+        ${c.listra ? `<rect x="5" y="-2" width="4" height="54" fill="${c.listra}"/>` : ""}
+        <path d="M-12 52 h30 q14 0 14 10 q0 8 -10 8 h-34 z" fill="${c.jogador ? c.chuteira || "#15151A" : c.tenis || "#15151A"}"/>
+        ${c.tenis ? `<path d="M-12 66 h34" stroke="#C9C9C9" stroke-width="4"/><path d="M0 56 h10" stroke="${c.paleto}" stroke-width="3" stroke-linecap="round"/>` : ""}
       </g></g>
     </g>`;
 
@@ -203,8 +273,35 @@
       return `<rect x="0" y="-122" width="20" height="26" fill="${c.pele}" stroke="${OL}" stroke-width="3"/>${camisa}
       <g transform="translate(8,-140)"><g class="cabeca">${cabeca(tipo)}<text class="estrelas" x="-30" y="-46" font-size="40">💫</text></g></g>`;
     }
+    // camiseta do partido: gola redonda, estrela ou faixa, número grande nas costas/peito
+    if (c.camiseta) {
+      const estrela = "M0 -16 L4.7 -5 L16 -5 L7 2 L10 14 L0 7 L-10 14 L-7 2 L-16 -5 L-4.7 -5Z";
+      const marca = c.estampa2
+        ? `<rect x="-24" y="-30" width="50" height="7" fill="${c.estampa}"/><rect x="-24" y="-23" width="50" height="5" fill="${c.estampa2}"/>`
+        : `<path transform="translate(4,-78) scale(.9)" d="${estrela}" fill="${c.estampa}"/>`;
+      return `
+      <rect x="-24" y="-100" width="50" height="108" rx="16" fill="${c.paleto}"/>
+      <rect x="-24" y="-100" width="12" height="108" rx="6" fill="#000" opacity=".12"/>
+      ${marca}
+      <text x="3" y="${c.estampa2 ? -40 : -36}" font-size="${c.estampa2 ? 34 : 26}" font-weight="900" font-family="Arial Black,Arial" fill="${c.estampa2 ? c.estampa : c.estampa}" text-anchor="middle">${c.num}</text>
+      <rect x="-2" y="-120" width="22" height="22" fill="${c.pele}"/>
+      <path d="M-4 -101 Q9 -90 24 -101" stroke="${c.gola}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g transform="translate(20,-98)"><g class="gravata"></g></g>
+      <g transform="translate(8,-140)"><g class="cabeca">${cabeca(tipo)}<text class="estrelas" x="-30" y="-46" font-size="40">💫</text></g></g>`;
+    }
+    // agasalho esportivo: jaqueta com zíper, gola alta e listras brancas, sem gravata
+    if (c.agasalho) return `
+      <rect x="-24" y="-100" width="50" height="108" rx="18" fill="${c.paleto}"/>
+      <rect x="-24" y="-100" width="12" height="108" rx="6" fill="#000" opacity=".14"/>
+      <path d="M18 -98 L18 6" stroke="${c.listra}" stroke-width="5"/>
+      <path d="M24 -92 L24 2" stroke="${c.listra}" stroke-width="3" opacity=".7"/>
+      <path d="M-2 -104 Q10 -110 22 -104 L22 -94 Q10 -99 -2 -94 Z" fill="${c.calca}"/>
+      <path d="M10 -98 L10 6" stroke="#000" stroke-width="2" opacity=".25"/>
+      <rect x="-2" y="-120" width="22" height="20" fill="${c.pele}"/>
+      <g transform="translate(20,-98)"><g class="gravata"></g></g>
+      <g transform="translate(8,-140)"><g class="cabeca">${cabeca(tipo)}<text class="estrelas" x="-30" y="-46" font-size="40">💫</text></g></g>`;
     const corpo = c.gordo
-      ? `<path d="M-30 -98 Q-38 -40 -28 8 L30 8 Q50 -34 30 -98 Q0 -108 -30 -98Z" fill="${c.paleto}"/>
+      ?`<path d="M-30 -98 Q-38 -40 -28 8 L30 8 Q50 -34 30 -98 Q0 -108 -30 -98Z" fill="${c.paleto}"/>
          <path d="M18 -100 L32 -96 Q42 -66 38 -46 L22 -46Z" fill="#fff"/>`
       : `<rect x="-24" y="-100" width="50" height="108" rx="18" fill="${c.paleto}"/>
          <path d="M14 -100 L26 -98 L26 -62 L14 -62Z" fill="#fff"/>`;

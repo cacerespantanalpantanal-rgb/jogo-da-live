@@ -54,19 +54,33 @@
       repeating-linear-gradient(90deg, transparent 0 110px, #0000001c 110px 180px, transparent 180px 300px),
       linear-gradient(var(--papel) 0 8px, transparent 8px calc(100% - 8px), var(--papel) calc(100% - 8px)); }
   #raia0 { top: 770px; } #raia1 { top: 1110px; }
-  .chegada { position: absolute; top: 8px; bottom: 8px; right: 110px; width: 40px;
+  /* a chegada anda com a câmera: começa fora da tela e aparece quando o líder chega perto */
+  .chegada { position: absolute; top: 8px; bottom: 8px; left: 2400px; width: 40px;
     background: repeating-conic-gradient(var(--tinta) 0 25%, var(--papel) 0 50%) 0 0 / 20px 20px; }
-  #bandeira { position: absolute; right: 70px; top: 680px; font-size: 96px; }
+  #bandeira { position: absolute; left: 2400px; top: 680px; font-size: 96px; }
   .num-raia { position: absolute; right: 175px; bottom: 14px; font-size: 90px; color: var(--papel); opacity: .2; }
   .etq { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); padding: 4px 18px; border-radius: 30px;
     font-size: 30px; color: var(--tinta); white-space: nowrap; z-index: 2; box-shadow: 0 4px 0 #0004; }
 
-  .corredor { position: absolute; left: 10px; bottom: 18px; width: 207px; height: 320px; will-change: transform; }
+  /* bonecos grandes (1,45x), no meio da tela; a câmera acompanha a corrida */
+  .corredor { position: absolute; left: 0; bottom: 18px; width: 300px; height: 464px; will-change: transform; }
   .boneco-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 10px 3px #0005); }
   .boneco-svg .tras { filter: brightness(.68); }
   .boneco-svg .estrelas { display: none; animation: gira 1s linear infinite; transform-origin: -10px -58px; transform-box: view-box; }
   .corredor.turbo .boneco-svg { filter: drop-shadow(0 0 14px #fff) drop-shadow(0 0 40px var(--brilho)); }
-  .sombra { position: absolute; left: 50px; bottom: -8px; width: 120px; height: 22px; border-radius: 50%; background: #0004; }
+  .sombra { position: absolute; left: 72px; bottom: -10px; width: 174px; height: 30px; border-radius: 50%; background: #0004; }
+  /* riscos de velocidade atrás dos bonecos: aparecem mais quando a corrida acelera */
+  #vento { position: absolute; left: 0; right: 0; top: 560px; height: 900px; pointer-events: none; overflow: hidden; opacity: 0; }
+  #vento i { position: absolute; left: 0; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #fff0, #fffd 70%, #fff0); will-change: transform; }
+  /* presentes nas laterais: esquerda ajuda o 1º corredor, direita o 2º. Só desenho e efeito, sem preço */
+  .colp { position: absolute; top: 760px; width: 156px; display: flex; flex-direction: column; gap: 10px; z-index: 3; pointer-events: none; }
+  #col0 { left: 4px; } #col1 { right: 4px; }
+  .cp { text-align: center; }
+  .cp .ic { display: block; font-size: 70px; line-height: 1; filter: drop-shadow(0 5px 0 #0009); }
+  .cp .ic img { width: 84px; height: 84px; object-fit: contain; }
+  .cp b { display: block; margin-top: 2px; font-family: "Jersey", monospace; font-weight: 400; font-size: 30px; line-height: .95; letter-spacing: 2px;
+    -webkit-text-stroke: 7px #1B1410; paint-order: stroke fill; }
+  .cp.pulso .ic { animation: pulso .5s cubic-bezier(.34, 1.56, .64, 1); }
   @keyframes gira { to { transform: rotate(360deg); } }
   #sol.acabando { color: #D62828; animation: bate .5s ease-in-out infinite alternate; }
   @keyframes bate { to { transform: scale(1.08); } }
@@ -314,6 +328,7 @@
       <div id="sol" class="display">03:30<small>falta</small></div>
       <div id="silhueta"></div>
     </div>
+    <div id="vento"></div>
     <div class="raia" id="raia0">
       <div class="riscos"></div><div class="chegada"></div>
       <div class="num-raia display">1</div>
@@ -334,6 +349,7 @@
     <div class="ficha" id="f1"><span class="coroa">👑</span><span class="cara"></span><span class="pct">0%</span></div>
   </div>
   <div id="feed"></div>
+  <div class="colp" id="col0"></div><div class="colp" id="col1"></div>
   <div id="nuvem"><div class="icone">☁️</div><div class="tubo"><i></i></div><div class="txt">Chuva de turbo<br><span id="metaNum">0/100</span></div></div>
 
   <div id="chao">
@@ -374,7 +390,7 @@
   const $ = s => document.querySelector(s);
   // Jogo do dia: se "jogoDoDia.ativo" no config.js, os dois lados viram os dois times de futebol.
   // ?jogo=0 no endereço volta aos corredores normais; ?jogo=1 força o jogo do dia.
-  const JD = C.jogoDoDia, usaJogo = JD && JD.times && Q.get("jogo") === "1";   // corrida é sempre Lula x Bolsomito; times de futebol ficam no futebol.html
+  const JD = C.jogoDoDia, usaJogo = JD && JD.times && Q.get("jogo") === "1";   // corrida é sempre os dois corredores do config (Vovô x Garoto); times de futebol ficam no futebol.html
   const T = usaJogo ? JD.times.map((t, i) => { B.registraTime("time" + i, t); return { nome: t.nome, tipo: "time" + i, cor: t.cor || t.camisa, artigo: t.artigo || "o" }; }) : C.times;
   const calmo = Q.get("calmo") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const forcaTremor = calmo ? 0 : (C.tremor ?? 1);
@@ -451,6 +467,37 @@
     return `<div class="pr par">${itens.map(([k, p]) => `<span class="ic" data-p="${esc(k)}" style="--lado:#FFD36B" title="${esc(p.rotulo)}">${p.icone}</span>`).join("")}
       <div class="ef">${esc(f.nome)}<small>${v} ${v === 1 ? "moeda" : "moedas"}</small></div></div>`;
   }).join("");
+  // colunas laterais: cada presente com o desenho e o efeito ("LULA VELOZ", "MITO ESCORREGA"), sem preço.
+  // O presente já escolhe o lado: quem manda a rosa ajuda quem está na coluna da rosa.
+  const CURTO = i => T[i].curto || ({ lula: "LULA", bolsonaro: "MITO" }[T[i].tipo] || String(T[i].nome).split(" ").pop().toUpperCase());
+  const IMG = (() => { try { return JSON.parse(localStorage.getItem("imgPresentes") || "{}"); } catch { return {}; } })();
+  function desenhaColunas() {
+    if (C.colunasPresentes === false) return;
+    [0, 1].forEach(i => {
+      const itens = Object.entries(C.presentes).filter(([, p]) => (p.time ?? 0) === i)
+        .sort((a, b) => (LISTA.get(a[0]) || 1) - (LISTA.get(b[0]) || 1));
+      $(`#col${i}`).innerHTML = itens.map(([k, p]) => {
+        const f = faixaDe(LISTA.get(k) || 1), alvo = f.acao === "escorrega" ? 1 - i : i;
+        const ic = IMG[k] ? `<img src="${esc(IMG[k])}" alt="">` : p.icone;
+        return `<div class="cp" data-p="${esc(k)}"><span class="ic">${ic}</span><b style="color:${T[alvo].cor}">${CURTO(alvo)} ${esc(f.curto || f.nome)}</b></div>`;
+      }).join("");
+    });
+  }
+  desenhaColunas();
+  // o servidor manda a imagem oficial do presente quando alguém envia: ela substitui o emoji e fica guardada
+  function aprendeImagem(nome, url, redesenha = true) {
+    if (!url || !/^https:\/\//.test(url) || IMG[nome] === url || !C.presentes[nome]) return false;
+    IMG[nome] = url; try { localStorage.setItem("imgPresentes", JSON.stringify(IMG)); } catch {}
+    if (redesenha) desenhaColunas();
+    return true;
+  }
+  // desenhos oficiais que o servidor pegou do TikTok quando a live conectou
+  function aprendeMapa(mapa) {
+    let mudou = false;
+    for (const [nome, url] of Object.entries(mapa || {})) mudou = aprendeImagem(nome, url, false) || mudou;
+    if (mudou) desenhaColunas();
+  }
+  fetch("/api/imagens").then(r => (r.ok ? r.json() : {})).then(aprendeMapa).catch(() => {});
   // aparece X segundos, some Y segundos, e repete (?legenda=10 encurta pra testar)
   const LEG = C.legendaPresentes || { mostra: 300, esconde: 300 };
   const legTeste = Number(Q.get("legenda")) || 0;
@@ -656,8 +703,9 @@
     $(`#raia${i}`).appendChild(d); setTimeout(() => d.remove(), 1200);
   }
   function pulsaPresente(chave) {
-    const el = document.querySelector(`[data-p="${CSS.escape(chave)}"]`);
-    if (!el) return; el.classList.remove("pulso"); void el.offsetWidth; el.classList.add("pulso");
+    document.querySelectorAll(`[data-p="${CSS.escape(chave)}"]`).forEach(el => {
+      el.classList.remove("pulso"); void el.offsetWidth; el.classList.add("pulso");
+    });
   }
   function aviso(texto, cor) {
     const a = $("#aviso"); a.textContent = texto; a.style.color = cor;
@@ -776,7 +824,7 @@
   function esforco(i, ms) { times[i].impulsoAte = Math.max(times[i].impulsoAte, performance.now() + ms); }
 
   // comentário com o nome de um personagem empurra esse personagem (13 e 22 são os números de urna)
-  const PALAVRAS = T.map(t => ({ lula: ["lula", "papai", "13", "pt"], bolsonaro: ["bolso", "mito", "bozo", "jair", "22"] }[t.tipo]
+  const PALAVRAS = T.map(t => (t.palavras && t.palavras.map(w => String(w).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase())) || ({ lula: ["lula", "papai", "13", "pt"], bolsonaro: ["bolso", "mito", "bozo", "jair", "22"] }[t.tipo]
     || String(t.nome).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().split(/\s+/).filter(w => w.length >= 3)));
   function ladoDoTexto(texto) {
     const t = " " + String(texto || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() + " ";
@@ -789,6 +837,8 @@
   const ultimoComentario = new Map();
   const ladoDaCurtida = user => escolha.get(user) ?? atras();   // quem não escolheu ajuda quem está perdendo
   const eventos = {
+    // aberto pelo link único /live: quando o sócio escolhe outro jogo no painel, troca na hora
+    jogo: e => { if (new URLSearchParams(location.search).get("live") === "1" && !location.pathname.endsWith(e.jogo === "futebol" ? "futebol.html" : "/") && !(e.jogo === "corrida" && location.pathname.endsWith("index.html"))) location.href = e.link; },
     chat({ user, nick, texto }) {
       if (!String(texto || "").trim()) return;
       const nomeado = ladoDoTexto(texto), i = nomeado ?? LADO_COMENTARIO;
@@ -818,6 +868,7 @@
       pulsaPresente("__curtida"); treme(0.05); som("curtida", 0.5, 140);
       pontua(user, nick, i, Math.ceil(n / 10));
     },
+    imagens({ mapa }) { aprendeMapa(mapa); },
     seguiu({ user, nick }) {
       if (fase !== "corrida") return;
       const i = timeDe(user);
@@ -825,11 +876,12 @@
       feed(`<b>${esc(nick)}</b> seguiu e ajudou ${tag(i)}`, T[i].cor);
       flutua(i, "⭐ Seguiu!", "#FFD36B"); poeira(i, 5); som("presente", 0.8);
     },
-    presente({ user, nick, presente, moedas, qtd }) {
+    presente({ user, nick, presente, moedas, qtd, imagem }) {
+      aprendeImagem(presente, imagem);
       if (fase !== "corrida") return;
       const regra = regraDe(presente, moedas), n = Math.max(1, qtd | 0), valor = regra.valor * n;
-      // o presente vai pro lado que a pessoa escolheu no chat (ou pra quem está perdendo)
-      const i = ladoDaCurtida(user), nome = regra.rotulo, icone = regra.icone, acao = regra.acao;
+      // presente das colunas: o próprio presente escolhe o lado. Outro presente: lado escolhido no chat (ou quem está perdendo)
+      const i = C.presentes[presente] ? regra.time : ladoDaCurtida(user), nome = regra.rotulo, icone = regra.icone, acao = regra.acao;
       const forca = regra.forca * n, k = regra.esc * Math.min(2, Math.sqrt(n));   // k: duração extra p/ presente caro ou em quantidade
       const agora = performance.now();
       times[i].moedas += valor; times[i].presentes += n;
@@ -896,14 +948,14 @@
     const agora = performance.now();
     if (agora - ultimaBoasVindas < 3500) return;
     ultimaBoasVindas = agora;
-    feed(`👋 <b>${esc(nick)}</b> chegou! comente LULA ou BOLSONARO e suas curtidas vão pro seu lado!`, "#9BE7FF");
+    feed(`👋 <b>${esc(nick)}</b> chegou! comente ${T[0].chamar || CURTO(0)} ou ${T[1].chamar || CURTO(1)} e suas curtidas vão pro seu lado!`, "#9BE7FF");
   };
   eventos.publico = () => {};
   // chamadas que se revezam quando a live fica parada
   const CHAMADAS = [
     () => [`❤️ Escolheu seu lado? Agora toque na tela: ele corre!`, "#FF8FAB"],
     () => [`❤️ Ainda não escolheu? Sua curtida ajuda quem está perdendo!`, "#FF8FAB"],
-    () => [`💬 Comente LULA ou BOLSONARO: o seu corre mais!`, "#FFD36B"],
+    () => [`💬 Comente ${T[0].chamar || CURTO(0)} ou ${T[1].chamar || CURTO(1)}: o seu corre mais!`, "#FFD36B"],
     () => [`⭐ Seguir empurra quem está perdendo!`, "#FFD36B"],
     () => [`📤 Compartilhe e chame sua torcida!`, "#9BE7FF"],
     () => [`⭐ Siga a live para virar o maior torcedor!`, "#FFD36B"],
@@ -1015,7 +1067,7 @@
   function especial(i, forcar = false) {
     const agora = performance.now();
     if (agora < especialAte && !forcar) return;            // um de cada vez (a vitória passa na frente)
-    const fn = { lula: espLula, bolsonaro: espBolso }[T[i].tipo];
+    const fn = { lula: espLula, bolsonaro: espBolso, vovo: espVovo, garoto: espGaroto, pt: espPT, pl: espPL }[T[i].tipo];
     if (!fn) return;
     const box = $("#especial"), id = ++espId, DUR = 3400;
     box.innerHTML = ""; box.classList.remove("on"); void box.offsetWidth; box.classList.add("on");
@@ -1041,6 +1093,33 @@
       requestAnimationFrame(passo);
     })(t0);
   }
+
+  // especial genérico: chuva de um emoji e o corredor comemorando no meio da tela
+  function espChuva(box, i, id, DUR, emoji, texto) {
+    for (let k = 0; k < 40; k++) {
+      const p = document.createElement("div"); p.className = "picanha chuvaEmoji"; p.textContent = emoji;
+      const w = 90 + Math.random() * 70;
+      p.style.fontSize = w + "px"; p.style.width = "auto"; p.style.height = "auto";
+      p.style.left = Math.random() * 1080 - 40 + "px";
+      p.style.setProperty("--dx", (Math.random() * 200 - 100) + "px");
+      p.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+      p.style.animationDuration = 1.6 + Math.random() * 1.2 + "s";
+      p.style.animationDelay = Math.random() * 1.6 + "s";
+      box.appendChild(p);
+    }
+    const b = heroi(box, T[i].tipo);
+    faixa(box, texto, T[i].cor);
+    anima(id, DUR, (t, agora) => {
+      B.posa(b, { vel01: 0, vitoria: true }, 1 / 60, agora / 1000);
+      b.bF[0].setAttribute("transform", `rotate(${-150 + 10 * Math.sin(t * 9)})`);
+      b.bF[1].setAttribute("transform", `rotate(${-20 + 15 * Math.sin(t * 9)})`);
+    });
+    treme(0.5); som("chuva", 0.8); som("turbo", 0.5);
+  }
+  const espVovo = (box, i, id, DUR) => espChuva(box, i, id, DUR, "🚀", "VOVÔ DECOLOU!");
+  const espGaroto = (box, i, id, DUR) => espChuva(box, i, id, DUR, "⚡", "TURBO TOTAL!");
+  const espPT = (box, i, id, DUR) => espChuva(box, i, id, DUR, "⭐", "PT DISPAROU!");
+  const espPL = (box, i, id, DUR) => espChuva(box, i, id, DUR, "🇧🇷", "PL DISPAROU!");
 
   // Papai Lula: chuva de picanha, ele acenando de chapéu.
   function espLula(box, i, id, DUR) {
@@ -1117,6 +1196,16 @@
   const pistaW = 1080 - 110 - 40 - 190;   // até a linha de chegada
   const trilhaW = 1080 - 120 - 70;
   const VEL_MAX = (C.velocidadeBase || 2.2) + (C.impulsoMaximo || 18) * 0.9;
+  // câmera: os bonecos ficam no meio da tela e a distância entre eles aparece ampliada (CAM_K px por metro)
+  const CW = 300, CAM_K = C.cameraZoom ?? 6, X_MEIO = 540 - CW / 2, X_MIN = 150, X_MAX = 1080 - 150 - CW;
+  const xTela = (pos, cam) => Math.max(X_MIN, Math.min(X_MAX, X_MEIO + (pos - cam) * CAM_K));
+  // riscos de vento: tamanhos, alturas e velocidades diferentes, dão a sensação de velocidade
+  const VENTO = Array.from({ length: 16 }, () => {
+    const el = document.createElement("i"); $("#vento").appendChild(el);
+    const r = { el, x: Math.random() * 1400, y: Math.random() * 880, w: 140 + Math.random() * 320, k: 0.6 + Math.random() * 0.9 };
+    el.style.top = r.y + "px"; el.style.width = r.w + "px"; return r;
+  });
+  let ventoOp = 0;
   function quadro(agora) {
     const dt = Math.min(0.1, (agora - ultimo) / 1000); ultimo = agora;
     const seg = agora / 1000;
@@ -1133,6 +1222,11 @@
       // o que conta é a DIFERENÇA de apoio: quem recebe mais vai abrindo distância do outro
       times.forEach(t => { t.impulso *= Math.exp(-dt / 2.2); });
       const comum = Math.min(times[0].impulso, times[1].impulso);
+      // câmera no meio dos dois; se a distância ficar enorme, segue o líder (ele nunca sai da tela, quem fica pra trás encosta na borda)
+      const cam = Math.max((times[0].pos + times[1].pos) / 2, Math.max(times[0].pos, times[1].pos) - (X_MAX - X_MEIO) / CAM_K);
+      const xCheg = X_MEIO + (DIST - cam) * CAM_K + CW * 0.72;   // linha de chegada na frente do peito de quem chegar
+      document.querySelectorAll(".chegada").forEach(el => (el.style.left = Math.min(2400, xCheg) + "px"));
+      $("#bandeira").style.left = Math.min(2400, xCheg - 30) + "px";
       times.forEach((t, i) => {
         const caiu = agora < t.caiuAte, turbo = agora < t.turboAte;
         t.vel = caiu ? 0 : C.velocidadeBase + (t.impulso - comum) * (C.ganhoDiferenca ?? 0.9) + comum * (C.ganhoComum ?? 0.2);
@@ -1141,7 +1235,7 @@
         const c = $(`#c${i}`);
         c.classList.toggle("turbo", turbo);
         $(`#raia${i}`).classList.toggle("turbo", turbo);
-        const x = t.pos / DIST * pistaW; c.dataset.x = x;
+        const x = xTela(t.pos, cam); c.dataset.x = x;
         c.style.transform = `translateX(${x}px)`;
         B.posa(bonecos[i], {
           vel01: 0.5 + 0.5 * Math.pow(t.vel / VEL_MAX, 0.7),   // sempre correndo de verdade; mais força = passada maior
@@ -1158,7 +1252,16 @@
       const lider = times[0].pos >= times[1].pos ? 0 : 1;
       $("#f0").classList.toggle("lider", lider === 0 && times[0].pos > 0);
       $("#f1").classList.toggle("lider", lider === 1 && times[1].pos > 0);
-      chao -= media * dt * 70; longe -= media * dt * 8;
+      chao -= media * dt * (C.velocidadeFundo ?? 160); longe -= media * dt * 18;
+      // vento: mais forte quanto mais rápida a corrida
+      const forca = Math.min(1, Math.max(0, (media - (C.velocidadeBase || 2.2)) / 6));
+      ventoOp += ((0.25 + 0.65 * forca) - ventoOp) * Math.min(1, dt * 4);
+      VENTO.forEach(r => {
+        r.x -= media * dt * 260 * r.k * (1 + forca);
+        if (r.x < -r.w) { r.x = 1080 + Math.random() * 300; r.y = Math.random() * 880; r.el.style.top = r.y + "px"; }
+        r.el.style.transform = `translateX(${r.x.toFixed(1)}px)`;
+      });
+      $("#vento").style.opacity = ventoOp.toFixed(2);
       document.querySelectorAll(".raia").forEach(r => (r.style.backgroundPositionX = `${chao}px, 0`));
       $("#silhueta").style.backgroundPositionX = longe + "px";
 
@@ -1174,6 +1277,7 @@
       else if (agora - inicio >= limite) termina(times[0].pos >= times[1].pos ? 0 : 1, agora, true);
     }
     agito = Math.max(0, agito - dt * 0.35);
+    if (fase !== "corrida" && ventoOp > 0.01) { ventoOp *= Math.exp(-dt * 3); $("#vento").style.opacity = ventoOp.toFixed(2); }
     if (pixel) F.desenha(chao, longe, seg, fase === "fim" ? 1 : agito);
     if (fase === "fim") {
       if (fimBoneco) B.posa(fimBoneco, { vel01: 0, vitoria: true }, dt, seg);
@@ -1236,7 +1340,7 @@
     const nick = sorteia(nomes) + Math.floor(Math.random() * 90 + 10);
     return { user: "teste_" + nick, nick };
   }
-  const frases = ["vai papai lula!", "vai bolsomito!", "bora", "kkkk", "corre!!", "2", "força", "👏👏"];
+  const frases = ["vai PT!", "vai PL!", "bora", "kkkk", "corre!!", "2", "força", "👏👏"];
   const comenta = () => window.evento({ tipo: "chat", ...pessoa(), texto: sorteia(frases) });
   const mandaPresente = n => window.evento({ tipo: "presente", ...pessoa(), presente: n, moedas: moedasDe(n), qtd: 1 });
   const nomesPres = Object.keys(C.presentes);

@@ -1,4 +1,4 @@
-# Corrida dos Chefões — jogo para live do TikTok
+# Quem Chega Primeiro? — jogo de corrida para live do TikTok
 
 O público escolhe um time (comentando **1** ou **2**). Curtidas, seguidores e presentes fazem o corredor andar mais rápido. Quem chega primeiro vence, aparece o maior torcedor e outra corrida começa sozinha.
 

@@ -1,6 +1,6 @@
 ﻿# Jogo da Live — instruções para o Claude
 
-Esta pasta é o **Jogo da Live** instalado na máquina de um dos sócios. Ele tem dois jogos para a live do TikTok: a Corrida dos Chefões (`index.html`) e o Futebol (`futebol.html`).
+Esta pasta é o **Jogo da Live** instalado na máquina de um dos sócios. Ele tem dois jogos para a live do TikTok: a corrida "Quem Chega Primeiro?" (`index.html`) e o Futebol (`futebol.html`).
 
 O jogo roda no servidor local `http://localhost:8787`, aberto pelo atalho "Jogo da Live". A pessoa com quem você fala é o sócio dono desta máquina. Fale com ele em português simples, sem jargão.
 
@@ -26,9 +26,10 @@ O jogo roda no servidor local `http://localhost:8787`, aberto pelo atalho "Jogo 
   - trocar o título;
   - iniciar ou encerrar a live.
   - Peça acesso só ao "TikTok LIVE Studio". Navegadores ficam só para leitura, e isso é normal.
-- **Links do jogo para o LIVE Studio** (fonte Link, 1080 × 1920):
-  - Futebol: `http://localtest.me:8787/futebol.html`
-  - Corrida: `http://localtest.me:8787/?jogo=0` (o `?jogo=0` impede a troca automática para o futebol)
+- **Link do jogo para o LIVE Studio** (fonte Link, 1080 × 1920): use sempre `http://localtest.me:8787/live`.
+  - Ele mostra o jogo escolhido no painel (botão "Usar na live" na Corrida ou no Futebol), e a live troca sozinha quando o sócio escolhe outro.
+  - Se o LIVE Studio ainda tiver um link antigo (`/?jogo=0` ou `/futebol.html`), troque pela fonte `/live`.
+  - Para trocar de jogo quando o sócio pedir na conversa: `Invoke-RestMethod -Method Post http://localhost:8787/api/jogo -Body '{"jogo":"futebol"}'` (ou `"corrida"`). O jogo atual aparece em `/api/estado` (`jogo`).
 - **Logo depois de abrir uma live, mande para o sócio o link para ele assistir:** `https://www.tiktok.com/@USUARIO/live`, com o @ salvo em `/api/estado`.
 
 ## Regras que não mudam

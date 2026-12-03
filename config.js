@@ -3,17 +3,23 @@
 //  Depois de salvar, é só recarregar a página do jogo.
 // =====================================================================
 window.CONFIG = {
-  titulo: "Corrida dos Chefões",
+  titulo: "Quem Chega Primeiro?",
 
   // Visual: "pixel" (estilo videogame antigo) ou "liso" (desenho normal).
   // Também dá para trocar pelo endereço: ?estilo=liso ou ?estilo=pixel
   estilo: "pixel",
 
-  // Os dois corredores. "tipo" = qual boneco desenhar: "lula", "bolsonaro", "topetao" ou "camarada".
-  // "artigo" = como se fala: "pro Papai Lula", "pro Bolsomito".
+  // Os dois corredores. "tipo" = qual boneco desenhar: "vovo", "garoto" (e os antigos "lula", "bolsonaro", "topetao", "camarada").
+  // "artigo" = como se fala: "pro Papai Lula", "pro Bolsomito". "palavras": o que o chat digita para torcer.
   times: [
-    { nome: "Papai Lula", tipo: "lula",      cor: "#FF5A5F", artigo: "o" },
-    { nome: "Bolsomito",  tipo: "bolsonaro", cor: "#2EB84F", artigo: "o" },
+    // 03/12/2026: PT x PL (camiseta vermelha 13 x camiseta branca 22), para testar numa conta de teste.
+    { nome: "PT", tipo: "pt", cor: "#FF3B42", artigo: "o", curto: "PT", chamar: "PT", palavras: ["pt", "lula", "13", "vermelho", "papai"] },
+    { nome: "PL", tipo: "pl", cor: "#2EB84F", artigo: "o", curto: "PL", chamar: "PL", palavras: ["pl", "bolsonaro", "bolso", "mito", "jair", "22", "branco"] },
+    // Versão neutra (sem político):
+    // { nome: "Vovô Foguete", tipo: "vovo",   cor: "#FF5A5F", artigo: "o", curto: "VOVÔ",   palavras: ["vovo", "foguete", "vermelho", "1"] },
+    // { nome: "Garoto Turbo", tipo: "garoto", cor: "#2EB84F", artigo: "o", curto: "GAROTO", palavras: ["garoto", "turbo", "verde", "2"] },
+    // { nome: "Papai Lula", tipo: "lula",      cor: "#FF5A5F", artigo: "o", curto: "LULA", chamar: "LULA", palavras: ["lula", "papai", "13", "pt"] },
+    // { nome: "Bolsomito",  tipo: "bolsonaro", cor: "#2EB84F", artigo: "o", curto: "MITO", chamar: "BOLSONARO", palavras: ["bolso", "mito", "bozo", "jair", "22"] },
   ],
 
   // Engajamento (engaja.js), nos dois jogos. Tempos em segundos.
@@ -26,7 +32,7 @@ window.CONFIG = {
     lanceAposSegundos: 12, lanceIntervalo: 15 // lance automático se a live ficar parada
   },
   // JOGO DO DIA (só no modo futebol, futebol.html): antes de abrir a live, o Claude procura
-  // o jogo de futebol do dia e coloca os dois times aqui. A corrida é sempre Lula x Bolsomito.
+  // o jogo de futebol do dia e coloca os dois times aqui. A corrida é sempre Vovô x Garoto.
   // Só nome e cores, sem escudo oficial.
   //   camisa / listra (cor das listras) / listras: "vertical" ou "horizontal" / calcao / meia
   // Horário de Brasília. A corrida vira futebol "antesMin" minutos antes (no fim de uma corrida)
@@ -72,11 +78,12 @@ window.CONFIG = {
   // presentes de mesmo valor fazem a mesma coisa, e dentro de cada faixa
   // o mais caro dura/empurra mais.
   faixasPresente: [
-    { de: 1,   acao: "impulso",   nome: "Impulso",         forca: 2 },    // 1 a 4 moedas
-    { de: 5,   acao: "turbo",     nome: "Turbo",           forca: 6 },    // 5 a 29
-    { de: 30,  acao: "escorrega", nome: "Derruba o rival", forca: 2.5 },  // 30 a 99
-    { de: 100, acao: "turbo",     nome: "Turbo forte",     forca: 25 },   // 100 a 499
-    { de: 500, acao: "mega",      nome: "MEGA",            forca: 25 },   // 500 ou mais: turbo forte + rival cai
+    // "curto": o que aparece embaixo do desenho do presente nas colunas laterais ("LULA VELOZ")
+    { de: 1,   acao: "impulso",   nome: "Impulso",         curto: "VELOZ",       forca: 2 },    // 1 a 4 moedas
+    { de: 5,   acao: "turbo",     nome: "Turbo",           curto: "TURBO",       forca: 6 },    // 5 a 29
+    { de: 30,  acao: "escorrega", nome: "Derruba o rival", curto: "ESCORREGA",   forca: 2.5 },  // 30 a 99
+    { de: 100, acao: "turbo",     nome: "Turbo forte",     curto: "SUPER",       forca: 25 },   // 100 a 499
+    { de: 500, acao: "mega",      nome: "MEGA",            curto: "MEGA",        forca: 25 },   // 500 ou mais: turbo forte + rival cai
   ],
 
   // PARES NA TELA: para cada efeito, um presente de cada corredor, com o MESMO valor.

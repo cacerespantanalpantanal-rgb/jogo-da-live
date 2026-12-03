@@ -15,7 +15,7 @@
         <rect x="0" y="2" width="11" height="7" fill="#fff"/><rect x="1" y="9" width="9" height="1" fill="#fff"/><rect x="3" y="10" width="5" height="1" fill="#fff"/>
         <rect x="4" y="3" width="3" height="3" fill="#131c4d"/><rect x="1" y="5" width="2" height="2" fill="#131c4d"/><rect x="8" y="5" width="2" height="2" fill="#131c4d"/><rect x="4" y="8" width="3" height="2" fill="#131c4d"/>
       </svg>
-      <span><b>Jogo da Live</b><small>Corrida dos Chefões e Futebol na sua live do TikTok</small></span>
+      <span><b>Jogo da Live</b><small>Quem Chega Primeiro? e Futebol na sua live do TikTok</small></span>
     </a>
     <div class="versao">Versão <span id="versao">—</span></div>
   </header>
@@ -41,14 +41,20 @@
   </section>
 
   <h2 class="secao">Os jogos</h2>
-  <p>Cole o link no TikTok LIVE Studio: Adicionar fonte, depois Link, tamanho 1080 × 1920.</p>
+  <div class="linha-px px link-live">
+    <div class="txt">
+      <b>Link da live</b>
+      <span class="msg">Coloque este link uma vez no TikTok LIVE Studio (Adicionar fonte, Link, 1080 × 1920). Para trocar de jogo, é só escolher abaixo: a live troca sozinha.</span>
+      <div class="link" id="llive"></div>
+    </div>
+    <button class="btn" data-copia="llive">Copiar link</button>
+  </div>
   <div class="cartuchos">
     <article class="cartucho fut px">
       <div class="rotulo"><b>Futebol</b></div>
       <div class="corpo">
-        <div class="link" id="lfut"></div>
         <div class="acoes">
-          <button class="btn" data-copia="lfut">Copiar link</button>
+          <button class="btn escolhe" data-jogo="futebol">Usar na live</button>
           <a class="btn sec" id="tfut" target="_blank">Testar sem live</a>
         </div>
       </div>
@@ -56,9 +62,8 @@
     <article class="cartucho cor px">
       <div class="rotulo"><b>Corrida</b></div>
       <div class="corpo">
-        <div class="link" id="lcor"></div>
         <div class="acoes">
-          <button class="btn" data-copia="lcor">Copiar link</button>
+          <button class="btn escolhe" data-jogo="corrida">Usar na live</button>
           <a class="btn sec" id="tcor" target="_blank">Testar sem live</a>
         </div>
       </div>
@@ -77,8 +82,20 @@
 <script>
 const $ = id => document.getElementById(id);
 const porta = location.port || 8787;
-$("lfut").textContent = `http://localtest.me:${porta}/futebol.html`;
-$("lcor").textContent = `http://localtest.me:${porta}/?jogo=0`;
+$("llive").textContent = `http://localtest.me:${porta}/live`;
+function marcaJogo(j) {
+  document.querySelectorAll(".escolhe").forEach(b => {
+    const eu = b.dataset.jogo === j;
+    b.textContent = eu ? "Na live agora" : "Usar na live";
+    b.className = "btn escolhe " + (eu ? "verde" : "");
+    b.closest(".cartucho").classList.toggle("ativo", eu);
+  });
+}
+document.querySelectorAll(".escolhe").forEach(b => b.onclick = async () => {
+  const r = await api("jogo", { jogo: b.dataset.jogo });
+  marcaJogo(r.jogo);
+  avisa(r.jogo === "futebol" ? "Futebol na live." : "Corrida na live.");
+});
 $("tfut").href = "/futebol.html?teste=1";
 $("tcor").href = "/?teste=1&jogo=0";
 
@@ -103,6 +120,7 @@ async function carrega() {
   const e = await api("estado");
   if (document.activeElement !== $("usuario")) $("usuario").value = e.usuario ? "@" + e.usuario : "";
   $("versao").textContent = e.versao;
+  marcaJogo(e.jogo || "corrida");
   mostra(e.status);
   const ok = e.claude && e.claude.haSeg < 6 * 3600;
   $("ledClaude").textContent = ok ? "Ligado" : "Desligado";
