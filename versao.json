@@ -1,11 +1,11 @@
 {
-    "versao":  "2026.12.03-1119",
-    "notas":  "Atualizacao automatica pelo GitHub e tela para conectar o Claude",
+    "versao":  "2026.12.03-1134",
+    "notas":  "Visual novo do painel e do passo a passo do Claude",
     "arquivos":  {
                      "atualizacao.json":  "3f5441da47b6c4356501cf81a6fe482a15b965559cc46b894c2d27e78e814010",
                      "atualizar.js":  "6f7585a866ebc4e02664a79a25e83937a390697997c702d6cb21a033632d5cff",
                      "bonecos.js":  "af1c0944611a1cb51bad6c64bf7a276d7f9d702bc86f56fbec288dafbae69dac",
-                     "claude.html":  "06b0f7011f84b8fd39da86a2626c58d1079bb7ce800b89c01549b49e1125c7d1",
+                     "claude.html":  "cef32d136a4b49eba3479d7fb76323ef2eba6e859a34f22622da8ec35f7441df",
                      "config.js":  "a2eeb15f6d8de1a79ff5ef66db4d0c66f3db2379e6825135be1196573a5e1bed",
                      "engaja.js":  "1545497e4fbb62417d3d9ad100cd14e7ff3286e760feb7fd32fd8463686c73ca",
                      "futebol.html":  "e174b6b309454080bdd2bcf14a0f4d2e010fe8a6c44d3c6f58824451f3d8fdbc",
@@ -13,7 +13,8 @@
                      "LEIA-ME.md":  "9fd03807288392443bc6ccedd030a77782bc02138bbd6d6773fca2998bda560c",
                      "musica.js":  "a8ff0bd1a33c311f9a059637cc4dcdf526759ea3058e5386f8d6168068f8f66b",
                      "package.json":  "061eb7244d15e22b351b63abe305f33aee20bb7dd76b8b2081ea4d4d8f8ffd2b",
-                     "painel.html":  "5f6d4a8cc79e7d49c0b54dbfef739f1337446c01bd5813c03a8612a6c24f1385",
+                     "painel.css":  "b07df056b2aadd5cf01bfcc12dddfc21e5de4e5bef9b2be27668c44b30d44829",
+                     "painel.html":  "dbfd2c339605b7f1c801b4e7ca5e69d65c61467074e0a3aefb62a4b9cb048a60",
                      "pixel.js":  "a4c540563a1529a182c0365644396b8c67fb4853352c9ea5d68c504c5a49f195",
                      "presentes-tiktok.js":  "feb4db59cef817f75864d10b33a99e91c980f8736ccf23b02004215003695d1a",
                      "servidor.js":  "6c73c22d2153a62b1157af54d82d72fe3612c5e837ca555eaaee8ff504af9e4d",
@@ -38,6 +39,6 @@
                      "sons/queda.ogg":  "f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9",
                      "sons/turbo.ogg":  "2a2adebaacbf07cc89c194e5d088c8e01cad8557800559d6cb5b6106b6739508",
                      "sons/vitoria.ogg":  "ee06814cd4e703bdd501b8035d143061b7fa21cf3b5ab2d0cb4e014dabf1054a",
-                     "CLAUDE.md":  "3326da5667c1e67afa9ee552555f8a9de0de3fff2b37faca859cf0f824ad0f71"
+                     "CLAUDE.md":  "47a50b75e78f4b7d9873d02d4aebff9566b92358f01e8ec5b9e7a41171fd0612"
                  }
 }

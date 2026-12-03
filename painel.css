@@ -1,0 +1,130 @@
+/* Visual do aplicativo Jogo da Live: placar de estádio em LED + molduras de pixel, com as fontes do próprio jogo. */
+@font-face { font-family: "Jersey"; src: url("fontes/jersey-10-latin-400-normal.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Pixelify"; font-weight: 500; src: url("fontes/pixelify-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Pixelify"; font-weight: 700; src: url("fontes/pixelify-sans-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --ceu: #131c4d;        /* céu do estádio à noite */
+  --ceu-alto: #0c1236;
+  --placa: #070b24;      /* caixa do placar */
+  --moldura: #2b3a8c;    /* borda de pixel */
+  --moldura-luz: #4a5fc9;
+  --led: #ffc233;        /* LED âmbar do placar */
+  --grama: #3ddc6a;      /* no ar / feito */
+  --rosa: #ff4f8b;       /* problema */
+  --texto: #eef1ff;
+  --apagado: #9aa6d6;
+  --p: 4px;              /* tamanho de um "pixel" das molduras */
+}
+
+* { box-sizing: border-box; }
+html { background: #18245e; }
+body {
+  margin: 0; min-height: 100vh; color: var(--texto);
+  font: 500 17px/1.5 "Pixelify", system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 15% -10%, #3b4fb055 0 18%, transparent 40%),
+    radial-gradient(circle at 85% -10%, #3b4fb055 0 18%, transparent 40%),
+    linear-gradient(var(--ceu-alto), var(--ceu) 600px, #18245e 1400px);
+  background-repeat: no-repeat; background-color: #18245e;
+}
+/* textura de pontinhos, como a tela do jogo */
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .18;
+  background-image: radial-gradient(#ffffff22 1px, transparent 1.2px); background-size: 8px 8px; }
+
+main { position: relative; max-width: 880px; margin: 0 auto; padding: 28px 22px 72px; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--led); outline-offset: 3px; }
+
+/* ---------- moldura de pixel (cantos em degrau, sem borda arredondada) ---------- */
+.px {
+  position: relative; background: var(--placa);
+  box-shadow:
+    0 calc(-1 * var(--p)) 0 0 var(--moldura), 0 var(--p) 0 0 var(--moldura),
+    calc(-1 * var(--p)) 0 0 0 var(--moldura), var(--p) 0 0 0 var(--moldura),
+    0 calc(2 * var(--p)) 0 0 #00000066, var(--p) calc(2 * var(--p)) 0 0 #00000066;
+}
+
+/* ---------- topo ---------- */
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+.marca { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.marca svg { width: 44px; height: 44px; image-rendering: pixelated; flex: none; }
+.marca b { font: 400 44px/0.9 "Jersey", sans-serif; letter-spacing: .5px; color: var(--texto); text-shadow: 3px 3px 0 #000a; }
+.marca small { display: block; font-size: 14px; color: var(--apagado); margin-top: 4px; }
+.versao { font-size: 14px; color: var(--apagado); text-align: right; }
+
+/* ---------- placar ---------- */
+.placar { padding: 18px 18px 20px; margin-bottom: 34px; }
+.placar::before, .placar::after { /* parafusos do placar */
+  content: ""; position: absolute; top: 10px; width: 8px; height: 8px; background: var(--moldura-luz); box-shadow: 0 2px 0 #0008; }
+.placar::before { left: 10px; } .placar::after { right: 10px; }
+.placar-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.lado { background: #0b1033; padding: 16px 18px 18px; box-shadow: inset 0 0 0 2px #1c2763; display: flex; flex-direction: column; gap: 10px; min-height: 196px; }
+.lado h2 { margin: 0; font: 400 26px/1 "Jersey", sans-serif; color: var(--apagado); font-weight: 400; }
+.led { font: 400 52px/0.95 "Jersey", sans-serif; color: var(--led); text-shadow: 0 0 10px #ffc23399, 0 0 2px #ffc233;
+  background-image: radial-gradient(#00000055 1px, transparent 1.3px); background-size: 4px 4px; -webkit-background-clip: text; }
+.led.ok { color: var(--grama); text-shadow: 0 0 12px #3ddc6a99, 0 0 2px var(--grama); }
+.led.erro { color: var(--rosa); text-shadow: 0 0 12px #ff4f8b99, 0 0 2px var(--rosa); }
+.led.off { color: #4b558c; text-shadow: none; }
+.led.pisca { animation: pisca 1.2s steps(2, jump-none) infinite; }
+@keyframes pisca { 50% { opacity: .35; } }
+.detalhe { font-size: 15px; color: var(--apagado); margin: 0; min-height: 2.9em; }
+.conta { display: flex; gap: 8px; margin-top: auto; }
+
+/* ---------- campos e botões ---------- */
+input {
+  flex: 1; min-width: 0; font: inherit; font-size: 17px; color: var(--texto); background: #050821;
+  border: 0; padding: 11px 12px; box-shadow: inset 0 0 0 2px var(--moldura);
+}
+input::placeholder { color: #5d689c; }
+input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--led); }
+.btn {
+  font: 700 17px/1 "Pixelify", sans-serif; color: #231700; background: var(--led); border: 0; cursor: pointer;
+  padding: 12px 16px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  box-shadow: inset -3px -3px 0 #c98a00, inset 3px 3px 0 #ffe08a, 0 3px 0 #000a;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(3px); box-shadow: inset -3px -3px 0 #c98a00, inset 3px 3px 0 #ffe08a; }
+.btn.sec { color: var(--texto); background: #24306e; box-shadow: inset -3px -3px 0 #161f52, inset 3px 3px 0 #3a4aa0, 0 3px 0 #000a; }
+.btn.sec:active { box-shadow: inset -3px -3px 0 #161f52, inset 3px 3px 0 #3a4aa0; }
+.btn.verde { color: #062612; background: var(--grama); box-shadow: inset -3px -3px 0 #1f9a45, inset 3px 3px 0 #9af2b5, 0 3px 0 #000a; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- títulos de seção ---------- */
+.secao { font: 400 34px/1 "Jersey", sans-serif; margin: 0 0 6px; }
+.secao + p { margin: 0 0 18px; color: var(--apagado); font-size: 15px; }
+
+/* ---------- cartuchos dos jogos ---------- */
+.cartuchos { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 38px; }
+.cartucho { padding: 0 0 16px; background: #1d2760; }
+.cartucho .rotulo { height: 112px; display: grid; place-items: center; position: relative; overflow: hidden; margin: 12px 12px 14px;
+  box-shadow: inset 0 0 0 3px #00000055; }
+.cartucho.fut .rotulo { background: repeating-linear-gradient(90deg, #2f9e4a 0 24px, #36b154 24px 48px); }
+.cartucho.cor .rotulo { background: linear-gradient(#ff8a3d 0 38%, #b8434a 38% 46%, #8b3a2b 46%); }
+.cartucho.cor .rotulo::after { content: ""; position: absolute; left: 0; right: 0; top: 62%; height: 4px;
+  background: repeating-linear-gradient(90deg, #fff8 0 14px, transparent 14px 28px); }
+.cartucho.fut .rotulo::after { content: ""; position: absolute; width: 70px; height: 70px; border: 4px solid #fff9; border-radius: 50%; }
+.cartucho.fut .rotulo::before { content: ""; position: absolute; top: 0; bottom: 0; width: 4px; background: #fff9; }
+.cartucho .rotulo b { position: relative; z-index: 1; font: 400 46px/1 "Jersey", sans-serif; color: #fff; text-shadow: 3px 3px 0 #0009; }
+.cartucho .corpo { padding: 0 14px; display: flex; flex-direction: column; gap: 10px; }
+.cartucho .link { font-size: 14px; color: var(--apagado); background: #0b1033; padding: 8px 10px; overflow-wrap: anywhere; box-shadow: inset 0 0 0 2px #2a3577; }
+.cartucho .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.dica { font-size: 15px; color: var(--apagado); margin: 0; }
+
+/* ---------- linha de atualização ---------- */
+.linha-px { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 18px; background: #161f52; }
+.linha-px .txt { flex: 1; min-width: 220px; }
+.linha-px .txt b { font: 400 26px/1 "Jersey", sans-serif; display: block; }
+.msg { font-size: 15px; color: var(--apagado); }
+
+/* ---------- aviso de copiado ---------- */
+.toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 200%); visibility: hidden; transition: transform .2s steps(4), visibility .2s;
+  background: var(--grama); color: #062612; font-weight: 700; padding: 10px 16px; box-shadow: 0 4px 0 #0008; z-index: 9; }
+.toast.ver { transform: translate(-50%, 0); visibility: visible; }
+
+@media (max-width: 700px) {
+  .placar-grade, .cartuchos { grid-template-columns: 1fr; }
+  .led { font-size: 44px; }
+  .marca b { font-size: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .led.pisca { animation: none; } .toast { transition: none; } }

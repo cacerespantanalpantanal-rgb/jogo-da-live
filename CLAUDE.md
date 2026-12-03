@@ -28,7 +28,8 @@ O jogo roda no servidor local `http://localhost:8787`, aberto pelo atalho "Jogo 
   - Peça acesso só ao "TikTok LIVE Studio". Navegadores ficam só para leitura, e isso é normal.
 - **Links do jogo para o LIVE Studio** (fonte Link, 1080 × 1920):
   - Futebol: `http://localtest.me:8787/futebol.html`
-  - Corrida: `http://localtest.me:8787/`
+  - Corrida: `http://localtest.me:8787/?jogo=0` (o `?jogo=0` impede a troca automática para o futebol)
+- **Logo depois de abrir uma live, mande para o sócio o link para ele assistir:** `https://www.tiktok.com/@USUARIO/live`, com o @ salvo em `/api/estado`.
 
 ## Regras que não mudam
 
